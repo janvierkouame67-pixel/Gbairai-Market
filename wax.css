@@ -319,3 +319,12 @@ body[data-page="decouvrir"] .nav.nav5{background:#0F0904!important}
 :root[data-theme="dark"] .ec-live,:root[data-theme="dark"] .ec-1g,:root[data-theme="dark"] .ec-exp.ok{color:#2A1608}
 :root[data-theme="dark"] .ec-bdg button{background:#3A2614}:root[data-theme="dark"] .ec-bdg button.on{background:#FFB800;color:#2A1608}
 @media (prefers-reduced-motion:reduce){.ec-gbe,.ec-road em{animation:none}.ec-disc{transition:none!important}}
+
+/* Corrections 29 nov. : icône du bouton central actif (Admin / Vendre) et onglets en mode sombre */
+.nav.nav5 a.nv-sell.on .nv-plus svg,.nav.nav-v button.nv-sell.on .nv-plus svg{stroke:#2A1608!important}
+.nav.nav5 a.nv-sell .nv-plus svg,.nav.nav-v button.nv-sell .nv-plus svg{stroke:#fff}
+.tab.on,.seg button.on{color:var(--bg)!important}
+:root[data-theme="dark"] :is(.tabs,.seg){background:var(--soft)!important}
+:root[data-theme="dark"] .seg button.on,:root[data-theme="dark"] .tab.on{background:var(--ink)!important;color:#1A0F07!important}
+:root[data-theme="dark"] .lbl{color:var(--ink)!important}
+:root[data-theme="dark"] .in{border-color:#6E4A2A!important}
