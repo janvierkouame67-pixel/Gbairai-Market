@@ -711,7 +711,7 @@ function vProduit(id){
   '<a class="card row pp-seller" href="#boutique-'+esc(s.slug)+'">'+avatar(s,42)+'<span style="min-width:0;flex:1"><b class="row" style="gap:5px">'+esc(s.nom)+verifBadge(s)+'</b>'+(presenceHTML(s)||'<span class="small muted">'+esc(place(s))+'</span>')+'</span><span class="small" style="color:var(--violet);font-weight:700">Voir ›</span></a>'+
   (window.GBX&&GBX.produit?GBX.produit(p,s):'')+
   (p.stock>0?livCard(s,prix(p))+(livSel(s)?livTotals(s,prix(p)):''):'')+
-  (p.stock>0?'<div class="buybar"><button type="button" class="btn btn-w bb-cart" data-a="addT" data-id="'+p.id+'" aria-label="Ajouter au panier">'+ic('bag',22,'#5B21B6')+'<span>Panier</span></button><a class="btn btn-g bb-wa" target="_blank" rel="noopener" data-a="order" data-shop="'+s.id+'" data-single="'+p.id+'" data-oid="'+sid+'" href="https://wa.me/'+waNum(s.whatsapp)+'?text='+encodeURIComponent(orderText(s,single,sid))+'">'+ic('wa',22,'#fff')+'Commander sur WhatsApp</a></div>':'')+'</div>';
+  (p.stock>0?'<div class="buybar"><button type="button" class="btn btn-w bb-cart" data-a="addT" data-id="'+p.id+'" aria-label="Ajouter au panier">'+ic('bag',22,'#5B21B6')+'<span>Panier</span></button><a class="btn btn-g bb-wa" target="_blank" rel="noopener" data-a="order" data-shop="'+s.id+'" data-single="'+p.id+'" data-oid="'+sid+'" href="https://wa.me/'+waNum(s.whatsapp)+'?text='+encodeURIComponent(orderText(s,single,sid))+'">'+ic('wa',22,'#fff')+(window.GBX&&GBX.btnCmd?GBX.btnCmd():'Commander sur WhatsApp')+'</a></div>':'')+'</div>';
 }
 function vPanier(){
   const groups={};cart.forEach((l,i)=>{const p=prodById(l.pid);if(!p)return;(groups[p.shop_id]=groups[p.shop_id]||[]).push({p,qty:l.qty,taille:l.taille,i});});
@@ -1576,7 +1576,7 @@ function aNotif(){const st=S.settings,pub=st.vapid_public||'';
 /* ---------- NAV / RENDER ---------- */
 function nav(h){
   if(isAdmin()&&h==='vendeur')h='admin';
-  const base=h.startsWith('rayon-')||h==='rayons'||h==='categories'?'categories':h==='compte'||h==='aide'||h==='reglement'||h==='discussions'||h==='favoris'||h==='verifier'||h.startsWith('chat-')?'compte':h.startsWith('boutique-')||h.startsWith('produit-')||h==='credits-photos'?'accueil':h.startsWith('suivi-')||h==='commandes'?'panier':h;
+  const base=h.startsWith('rayon-')||h==='rayons'||h==='categories'?'categories':h==='compte'||h==='aide'||h==='reglement'||h==='discussions'||h==='favoris'||h==='verifier'||h==='fil'||h==='cadeaux'||h==='gbe'||h.startsWith('chat-')?'compte':h.startsWith('boutique-')||h.startsWith('produit-')||h==='credits-photos'?'accueil':h.startsWith('suivi-')||h==='commandes'?'panier':h;
   const it=(id,label,icon,extra,cls)=>'<a href="#'+id+'" class="'+(cls||'')+(base===id?' on':'')+'">'+(cls?'<span class="nv-plus">'+ic(icon,24,'#fff',2.6)+'</span>':ic(icon,22))+label+(extra||'')+'</a>';
   const c=cartCount();
   if(h==='vendeur'&&S.user&&!isAdmin()&&myShop()){
@@ -1602,11 +1602,11 @@ function render(keep){
   else if(h==='credits-photos'){if(!window.GB_CREDITS&&!window.gbCredLoading){window.gbCredLoading=1;const sc=document.createElement('script');sc.src='credits-photos.js';sc.onload=()=>render(true);document.head.appendChild(sc);}html=vCredits();}
   else if(h.startsWith('chat-'))html=vChat(decodeURIComponent(h.slice(5)));
   else if(h==='discussions')html=vDiscussions();
-  else if(h==='compte')html=vCompte();
+  else if(h==='compte'){html=vCompte();if(window.GBX&&GBX.compte)html=GBX.compte(html);}
   else if(h==='aide')html=vAide();
   else if(h==='reglement')html=vReglement();
   else if(h==='panier')html=vPanier();
-  else if(h==='favoris')html=vFavoris();
+  else if(h==='favoris'){html=vFavoris();if(window.GBX&&GBX.favoris)html=GBX.favoris(html);}
   else if(h.startsWith('suivi-'))html=vSuivi(h.slice(6));
   else if(h.startsWith('recu-'))html=vRecu(h.slice(5));
   else if(h.startsWith('commercial-'))html=vCommercial(h.slice(11));
@@ -2033,6 +2033,6 @@ const EYE_OFF='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" strok
 function addEyes(root){(root||document).querySelectorAll('input[type="password"]:not([data-eye])').forEach(i=>{i.setAttribute('data-eye','1');const w=document.createElement('span');w.className='pwbox';i.parentNode.insertBefore(w,i);w.appendChild(i);const b=document.createElement('button');b.type='button';b.className='pweye';b.setAttribute('aria-label','Afficher le mot de passe');b.innerHTML=EYE_ON;w.appendChild(b);});}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.pweye');if(!b)return;e.preventDefault();e.stopPropagation();const i=b.parentNode.querySelector('input');const vis=i.type==='password';i.type=vis?'text':'password';b.innerHTML=vis?EYE_OFF:EYE_ON;b.setAttribute('aria-label',vis?'Cacher le mot de passe':'Afficher le mot de passe');b.classList.toggle('on',vis);},true);
 new MutationObserver(()=>addEyes()).observe(document.body,{childList:true,subtree:true});
-window.GB={tchin:tchin,S:S,shopById:shopById,prodById:prodById,askAlerts:askAlerts,ui:ui,A:A,FORMS:FORMS,render:render,esc:esc,toast:toast,sb:sb,q:q,safe:safe,act:act,myShop:myShop,shopProducts:shopProducts,addToCart:addToCart,photosOf:photosOf,place:place,waNum:waNum,uuid:uuid,copy:copy,lsGet:lsGet,lsSet:lsSet,catName:catName,CATS:CATS,villeOf:villeOf,avatar:avatar,tile:tile,pCard:pCard,resizePhoto:resizePhoto,uploadPhoto:uploadPhoto,keepForm:keepForm,restoreForm:restoreForm,F:F,fmtN:fmtN,prix:prix,ic:ic,back:back,isAdmin:isAdmin,verifBadge:verifBadge,presenceHTML:presenceHTML,geo:geo,loadAll:loadAll,errMsg:errMsg,getCart:()=>cart,getClient:()=>client,typeOpts:typeOpts,tSync:tSync,tBestType:tBestType,pushEnable:pushEnable,pushOK:pushOK,prixBase:prix_base,priceHTML:priceHTML,shopUrl:shopUrl,prodUrl:prodUrl,trackUrl:trackUrl,orderText:orderText,phoneEmail:phoneEmail,saveCart:saveCart};
+window.GB={tchin:tchin,S:S,shopById:shopById,prodById:prodById,askAlerts:askAlerts,ui:ui,A:A,FORMS:FORMS,render:render,esc:esc,toast:toast,sb:sb,q:q,safe:safe,act:act,myShop:myShop,shopProducts:shopProducts,addToCart:addToCart,photosOf:photosOf,place:place,waNum:waNum,uuid:uuid,copy:copy,lsGet:lsGet,lsSet:lsSet,catName:catName,CATS:CATS,villeOf:villeOf,avatar:avatar,tile:tile,pCard:pCard,resizePhoto:resizePhoto,uploadPhoto:uploadPhoto,keepForm:keepForm,restoreForm:restoreForm,F:F,fmtN:fmtN,prix:prix,ic:ic,back:back,isAdmin:isAdmin,verifBadge:verifBadge,presenceHTML:presenceHTML,geo:geo,loadAll:loadAll,errMsg:errMsg,getCart:()=>cart,getClient:()=>client,getFavs:()=>favs,getFollows:()=>follows,getOrders:()=>myOrders,newCount:newCount,stepOf:stepOf,promoOn:promoOn,typeOpts:typeOpts,tSync:tSync,tBestType:tBestType,pushEnable:pushEnable,pushOK:pushOK,prixBase:prix_base,priceHTML:priceHTML,shopUrl:shopUrl,prodUrl:prodUrl,trackUrl:trackUrl,orderText:orderText,phoneEmail:phoneEmail,saveCart:saveCart};
 loadAll().then(()=>render());
 })();
