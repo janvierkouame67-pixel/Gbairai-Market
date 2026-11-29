@@ -1,0 +1,110 @@
+/* Gbairai Market : animations et 3D (anim.js). Couleurs Wax Éclatant. */
+
+/* 1. Vitrine 3D */
+.an-vit{background:var(--wax);background-size:44px;border:var(--bdw,3px) solid var(--bd,#2A1608);box-shadow:4px 4px 0 var(--bd,#2A1608);border-radius:24px;overflow:hidden;margin:6px 0 4px}
+.an-vit-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:#FFF4E3;color:#2A1608;border-bottom:3px solid #2A1608;padding:10px 14px}
+.an-vit-h b{font:800 16px var(--display,inherit)}.an-vit-h small{font-size:12px;font-weight:700;opacity:.75;white-space:nowrap}
+.an-vit-st{height:236px;background:radial-gradient(ellipse at 50% 85%,#5A3418 0,#2A1608 70%);perspective:900px;position:relative;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.an-vit-st:active{cursor:grabbing}
+.an-vit-ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;will-change:transform}
+.an-vit-c{position:absolute;left:-60px;top:-86px;width:120px;height:160px;border:3px solid #FFF4E3;border-radius:16px;background:#fff;box-shadow:4px 4px 0 #F77F00;backface-visibility:hidden;-webkit-backface-visibility:hidden;text-decoration:none}
+.an-vit-c img{width:100%;height:100%;object-fit:cover;border-radius:13px;display:block;pointer-events:none}
+.an-vit-c span{position:absolute;left:6px;bottom:-12px;background:#FFB800;color:#2A1608;border:2.5px solid #2A1608;border-radius:8px;padding:1px 7px;font:800 12px var(--display,inherit);transform:rotate(-5deg);white-space:nowrap}
+
+/* 2. Carte en relief */
+.galwrap.an-relief{transition:transform .25s ease-out;transform-style:preserve-3d;will-change:transform}
+.galwrap.an-idle{animation:anFlotte 6s ease-in-out infinite}
+@keyframes anFlotte{0%,100%{transform:perspective(800px) rotateY(-5deg) rotateX(2deg)}50%{transform:perspective(800px) rotateY(5deg) rotateX(-2deg)}}
+.an-shine{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.38) 48%,transparent 62%);background-size:260% 100%;background-position:var(--an-sx,50%) 0;mix-blend-mode:soft-light}
+.galwrap.an-idle .an-shine{animation:anReflet 6s ease-in-out infinite}
+@keyframes anReflet{0%,100%{background-position:90% 0}50%{background-position:10% 0}}
+.pp.big .price{position:relative;overflow:hidden}
+.pp.big .price::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.7) 50%,transparent 70%);background-size:250% 100%;animation:anBrille 3.5s ease-in-out infinite;pointer-events:none}
+@keyframes anBrille{0%,60%{background-position:130% 0}100%{background-position:-130% 0}}
+
+/* 3. Vue 360° */
+.an-360b{position:absolute;left:12px;bottom:12px;z-index:2;border:2.5px solid #2A1608;background:#FFB800;color:#2A1608;border-radius:12px;padding:6px 11px;font:800 13px var(--display,inherit);box-shadow:3px 3px 0 #2A1608;cursor:pointer}
+.an-360b:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2A1608}
+#an-360{position:fixed;inset:0;z-index:90;background:rgba(42,22,8,.6);display:grid;place-items:center;padding:16px;opacity:0;transition:opacity .25s}
+#an-360.on{opacity:1}
+.an-360c{width:min(420px,100%);background:#FFF4E3;color:#2A1608;border:3px solid #2A1608;box-shadow:8px 8px 0 #2A1608;border-radius:26px;padding:14px 16px 16px;text-align:center}
+.an-360t{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}
+.an-360t b{font:800 17px var(--display,inherit);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.an-x{flex:none;width:36px;height:36px;border-radius:50%;border:2.5px solid #2A1608;background:#fff;font-weight:800;cursor:pointer}
+.an-360s{position:relative;height:300px;perspective:800px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;margin-top:10px}
+.an-360img{position:absolute;left:50%;top:6px;width:230px;height:230px;margin-left:-115px;transform-style:preserve-3d;transition:transform .08s linear}
+.an-360img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:3px solid #2A1608;border-radius:20px;background:#fff;opacity:0;transition:opacity .12s;pointer-events:none}
+.an-360img img.on{opacity:1}
+.an-360p{position:absolute;left:12%;right:12%;bottom:12px;height:44px;border-radius:50%;background:#FFB800;border:3px solid #2A1608;box-shadow:0 6px 0 #2A1608;z-index:-1}
+.an-360bar{position:relative;height:12px;border:3px solid #2A1608;border-radius:10px;background:#fff;margin:6px 6px 0}
+.an-360bar i{position:absolute;top:-8px;left:0;width:22px;height:22px;border-radius:50%;background:#F77F00;border:3px solid #2A1608}
+.an-360c p{margin:12px 0 0;font-weight:700;font-size:13px}
+
+/* 4. Le colis 3D */
+#an-colis{position:fixed;inset:0;z-index:85;background:#FFF4E3;overflow:hidden;cursor:pointer;animation:anIn .25s ease-out}
+#an-colis.out{opacity:0;transition:opacity .3s}
+@keyframes anIn{from{opacity:0}}
+.an-cl-st{position:absolute;left:50%;top:38%;width:0;height:0}
+.an-cl-item{position:absolute;left:-34px;top:-150px;width:68px;height:68px;border:3px solid #2A1608;border-radius:12px;background:#fff center/cover;display:grid;place-items:center;font-size:34px;animation:anTombe 3.3s ease-in forwards}
+@keyframes anTombe{0%{transform:translateY(-120px)}22%{transform:translateY(95px);opacity:1}26%,100%{transform:translateY(95px);opacity:0}}
+.an-cl-3d{position:absolute;left:0;top:0;perspective:700px;animation:anPart 3.3s ease-in-out forwards}
+.an-cl-box{position:absolute;transform-style:preserve-3d;transform:rotateX(-22deg) rotateY(-30deg)}
+.an-cl-box i{position:absolute;left:-60px;top:-50px;width:120px;height:100px;background:#D9A066;border:3px solid #2A1608}
+.an-cl-box .fr{transform:translateZ(50px)}
+.an-cl-box .bk{transform:rotateY(180deg) translateZ(50px)}
+.an-cl-box .lf{width:100px;left:-50px;background:#C68B52;transform:rotateY(-90deg) translateZ(60px)}
+.an-cl-box .rt{width:100px;left:-50px;background:#C68B52;transform:rotateY(90deg) translateZ(60px)}
+.an-cl-box .fr::after{content:"";position:absolute;left:44px;top:0;width:26px;height:100%;background:#C8441C;opacity:0;animation:anScotch 3.3s forwards}
+.an-cl-box .lid{background:#E2B07A;animation:anCouvre 3.3s ease-in-out forwards}
+.an-cl-box .lid::after{content:"";position:absolute;left:44px;top:0;width:26px;height:100%;background:#C8441C}
+@keyframes anCouvre{0%,24%{transform:translateY(-130px) rotateX(70deg) translateZ(50px);opacity:0}26%{opacity:1}40%,100%{transform:rotateX(90deg) translateZ(50px);opacity:1}}
+@keyframes anScotch{0%,40%{opacity:0}46%,100%{opacity:.95}}
+@keyframes anPart{0%,50%{transform:translate(0,0)}58%{transform:translate(0,-26px)}64%{transform:translate(0,0)}82%,100%{transform:translate(110vw,0)}}
+.an-cl-road{position:absolute;left:0;right:0;top:calc(38% + 74px);height:6px;background:repeating-linear-gradient(90deg,#2A1608 0 22px,transparent 22px 36px)}
+.an-cl-moto{position:absolute;top:calc(38% + 18px);left:-90px;font-size:52px;animation:anMoto 3.3s ease-in-out forwards}
+@keyframes anMoto{0%,62%{left:-90px}72%{left:calc(50% - 150px)}100%{left:110vw}}
+.an-cl-msg{position:absolute;left:50%;top:calc(38% + 120px);transform:translateX(-50%) scale(0);white-space:nowrap;background:#009E60;color:#fff;border:3px solid #2A1608;border-radius:16px;padding:12px 18px;font:800 20px var(--display,inherit);box-shadow:4px 4px 0 #2A1608;animation:anMsg 3.3s forwards}
+@keyframes anMsg{0%,62%{transform:translateX(-50%) scale(0)}70%{transform:translateX(-50%) scale(1.1)}76%,100%{transform:translateX(-50%) scale(1)}}
+
+/* 5. Pièce Coins et roue en 3D */
+.ec-coins b{display:flex;align-items:center;gap:10px}
+.an-coin{position:relative;flex:none;width:40px;height:40px;transform-style:preserve-3d;animation:anPiece 2.8s linear infinite}
+.an-coin i{position:absolute;inset:0;border-radius:50%;background:#E8A100;border:2.5px solid #2A1608}
+.an-coin i:nth-child(1){transform:translateZ(-3px)}.an-coin i:nth-child(2){transform:translateZ(-1.5px)}
+.an-coin i:nth-child(3){background:radial-gradient(circle at 35% 30%,#FFE58A,#FFB800 55%,#E8A100);display:grid;place-items:center;font:800 20px var(--display,inherit);font-style:normal;color:#2A1608}
+@keyframes anPiece{from{transform:perspective(300px) rotateY(0)}to{transform:perspective(300px) rotateY(360deg)}}
+.ec-wheel{transform:perspective(700px) rotateX(32deg);transform-origin:50% 60%;margin-bottom:-14px}
+.ec-wheel .ec-disc{box-shadow:0 12px 0 #2A1608,0 22px 18px -8px rgba(42,22,8,.45)}
+
+/* 6. Le pagne qui passe */
+#an-pagne{position:fixed;top:-10vh;bottom:-10vh;left:0;width:46vw;min-width:180px;z-index:95;pointer-events:none;background:var(--wax);background-size:40px;border-left:4px solid #2A1608;border-right:4px solid #2A1608;transform:translateX(-120%) skewX(-12deg);visibility:hidden}
+#an-pagne.go{visibility:visible;animation:anPagne .6s cubic-bezier(.6,0,.3,1) forwards}
+@keyframes anPagne{from{transform:translateX(-60vw) skewX(-12deg)}to{transform:translateX(160vw) skewX(-12deg);visibility:hidden}}
+
+/* 7. Chargement wax + prix qui roule */
+#app>.loading{font-size:0;flex-direction:column;gap:14px;display:flex;align-items:center;justify-content:center}
+#app>.loading::before,#app>.loading::after{content:"";display:block;width:min(88vw,420px);height:120px;border:3px solid #2A1608;border-radius:20px;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%) 0 0/220% 100%,var(--wax) 0 0/40px;opacity:.5;animation:anCharge 1.4s linear infinite}
+#app>.loading::after{height:80px;width:min(70vw,330px);animation-delay:.2s}
+@keyframes anCharge{from{background-position:130% 0,0 0}to{background-position:-130% 0,0 0}}
+.price.an-roule{font-variant-numeric:tabular-nums}
+.pct.an-pop{animation:anPop .7s cubic-bezier(.2,1.6,.4,1) .5s both}
+@keyframes anPop{0%{transform:scale(0) rotate(-30deg)}70%{transform:scale(1.2) rotate(6deg)}100%{transform:scale(1) rotate(0)}}
+
+/* 8. Boutons qui s'enfoncent + accueil en couches */
+.an-ripw{position:relative;overflow:hidden}
+.an-rip{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:3px solid #FFB800;pointer-events:none;animation:anRond .6s ease-out forwards}
+@keyframes anRond{from{transform:scale(0);opacity:1}to{transform:scale(16);opacity:0}}
+.btn-g:active,.btn-o:active,.btn-v:active{transform:translate(3px,3px) scale(.98)}
+.an-hero>*:not(.an-px){position:relative;z-index:1}
+.hero>.an-px{position:absolute;z-index:0;pointer-events:none;display:block}
+.an-px.a{right:18px;top:34px;width:46px;height:46px;border-radius:50%;background:#FFB800;border:3px solid #2A1608;transform:translateY(calc(var(--sy,0) * -.35px))}
+.an-px.b{right:70px;top:84px;width:24px;height:24px;background:#009E60;border:3px solid #2A1608;transform:translateY(calc(var(--sy,0) * -.7px)) rotate(45deg)}
+.an-px.c{right:-14px;top:96px;width:54px;height:54px;border-radius:50%;border:7px solid #F77F00;transform:translateY(calc(var(--sy,0) * -.18px))}
+.an-hero::before{background-position:calc(var(--sy,0) * .6px) 0!important}
+@media (max-width:420px){.an-px.a{opacity:.85}.an-px.b{right:58px}}
+
+@media (prefers-reduced-motion:reduce){
+  .galwrap.an-idle,.galwrap.an-idle .an-shine,.pp.big .price::after,.an-coin,.pct.an-pop,#app>.loading::before,#app>.loading::after{animation:none}
+  #an-pagne{display:none}
+  .an-px{transform:none!important}
+}
