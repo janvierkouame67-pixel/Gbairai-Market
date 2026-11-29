@@ -1,0 +1,162 @@
+/* ===== Gbairai Market : thème « Wax Éclatant » (29 nov. 2026) =====
+   Fierté ivoirienne : fond crème, orange et vert du drapeau, jaune, terre cuite, encre brune.
+   Contours épais à l'encre + ombres « autocollant », motif pagne, prix sur étiquettes jaunes.
+   Ce fichier se charge APRÈS styles.css et ne fait que repeindre : aucune fonction ne change. */
+:root{
+  --bg:#FFF4E3; --card:#FFFFFF; --ink:#2A1608; --muted:#6E5843; --line:#EAD9C0; --soft:#FCEBD3;
+  --violet:#B23A0E; --violet2:#F77F00; --deep:#2A1608; --night:#2A1608;
+  --orange:#F77F00; --orange-d:#2A1608; --orange-soft:#FFE9CC; --orange-ink:#7A3A00;
+  --green:#009E60; --green-d:#00663E; --green-soft:#DDF3E8;
+  --yellow:#FFB800; --terra:#C8441C;
+  --bd:#2A1608; --bdw:2.5px; --shd:3px 3px 0 var(--bd);
+  --display:"Bricolage Grotesque","Sora","Segoe UI",system-ui,sans-serif;
+  --wax:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23F77F00'/%3E%3Ccircle cx='16' cy='16' r='13' fill='%23FFB800'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23009E60'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23FFF4E3'/%3E%3Ccircle cx='48' cy='48' r='13' fill='%232A1608'/%3E%3Ccircle cx='48' cy='48' r='8' fill='%23FFF4E3'/%3E%3Ccircle cx='48' cy='48' r='3.5' fill='%23C8441C'/%3E%3Cpath d='M40 8l8 8-8 8-8-8zM8 40l8 8-8 8-8-8z' fill='%23FFF4E3'/%3E%3C/svg%3E");
+}
+:root[data-theme="dark"]{
+  --bg:#1A0F07; --card:#2A1A0E; --ink:#FFF1DC; --muted:#CDB89C; --line:#4A3320; --soft:#3A2614;
+  --violet:#FFB070; --green-soft:#0F3B2A; --orange-soft:#3B2410; --bd:#0A0502; --shd:3px 3px 0 #F77F00;
+}
+
+/* Fond : crème uni, motif pagne très léger dans les coins */
+body{background-color:var(--bg)!important}
+body::before{background:radial-gradient(60vmax 40vmax at 100% 0%,rgba(247,127,0,.10),transparent 60%),radial-gradient(50vmax 40vmax at 0% 100%,rgba(0,158,96,.08),transparent 60%)!important}
+body::after{display:none!important}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.4px}
+.sec-title h2{font-size:20px;font-weight:800}
+a{color:var(--violet)}
+
+/* Logo */
+.logo-name{font-weight:800;letter-spacing:-.8px}
+.logo-name i{color:var(--orange)}
+.logo-mark{background:var(--wax)!important;background-size:34px!important;border:var(--bdw) solid var(--bd);box-shadow:2px 2px 0 var(--bd)!important;border-radius:12px}
+
+/* Cartes et surfaces : contour à l'encre + ombre autocollant */
+.card,.pcard,.shop,.mg-row.mg-apps,.moi-it,.ar-home,.ar-tile,.mg-tile,.install-bar,.modal,.stat{border:var(--bdw) solid var(--bd)!important;box-shadow:var(--shd)!important}
+.card,.pcard,.shop,.moi-it{border-radius:20px}
+.icon-btn{border:var(--bdw) solid var(--bd);box-shadow:var(--shd);border-radius:13px;background:var(--card)}
+.icon-btn:active,.btn:active,.chip:active,.add:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--bd)!important}
+
+/* Boutons */
+.btn{border:var(--bdw) solid var(--bd);border-radius:15px;font-family:var(--display);font-weight:800;letter-spacing:-.1px}
+.btn-v{background:var(--ink)!important;color:#fff!important;box-shadow:3px 3px 0 var(--orange)!important}
+:root[data-theme="dark"] .btn-v{background:var(--orange)!important;color:#2A1608!important;box-shadow:3px 3px 0 #000!important}
+.btn-g{background:var(--green)!important;color:#fff!important;box-shadow:var(--shd)!important}
+.btn-o{background:var(--orange)!important;color:var(--ink)!important;box-shadow:var(--shd)!important}
+:root[data-theme="dark"] .btn-o{color:#2A1608!important}
+.btn-w{background:var(--card)!important;color:var(--ink)!important;box-shadow:var(--shd)!important}
+.btn-t{background:#E4F0FF!important;color:#163E86!important;box-shadow:var(--shd)!important}
+.btn-s{border-width:2px;box-shadow:2px 2px 0 var(--bd)!important}
+.btn-v.btn-s{box-shadow:2px 2px 0 var(--orange)!important}
+
+/* Grande bannière : encre brune + bande de pagne */
+.hero{background:var(--ink)!important;border:var(--bdw) solid var(--bd);box-shadow:5px 5px 0 var(--orange)!important;border-radius:24px;padding-top:34px!important}
+:root[data-theme="dark"] .hero{background:#3A2210!important}
+.hero::before{opacity:1!important;inset:0 0 auto 0!important;height:20px;background:var(--wax)!important;background-size:20px!important;-webkit-mask-image:none!important;mask-image:none!important;border-bottom:var(--bdw) solid var(--bd)}
+.hero .ball{display:none}
+.hero h1{color:#fff;font-weight:800;font-size:28px!important;line-height:1.02!important;letter-spacing:-1px;max-width:300px}
+.hero p{color:#F3DFC4}
+.hero .search{border:var(--bdw) solid var(--bd);box-shadow:3px 3px 0 var(--yellow);border-radius:15px}
+.search{border:var(--bdw) solid var(--bd);box-shadow:var(--shd)}
+.mg-cam{background:var(--yellow)!important;color:var(--ink)!important;border:2px solid var(--bd)!important}
+
+/* Raccourcis ronds façon autocollants */
+.mg-row.mg-apps{border-radius:22px;background:var(--card)}
+.mg-apps .mg-tile{border:0!important;box-shadow:none!important}
+.mg-apps .mg-ico{border-radius:50%!important;border:var(--bdw) solid var(--bd);box-shadow:2px 2px 0 var(--bd)!important}
+.mg-apps .mg-tile:nth-child(5n+1) .mg-ico{background:#FFE1BF}
+.mg-apps .mg-tile:nth-child(5n+2) .mg-ico{background:#FFF0B8}
+.mg-apps .mg-tile:nth-child(5n+3) .mg-ico{background:#CFF0DF}
+.mg-apps .mg-tile:nth-child(5n+4) .mg-ico{background:#FFD8C9}
+.mg-apps .mg-tile:nth-child(5n+5) .mg-ico{background:#FFF4E3}
+.mg-apps .mg-tile b{font-weight:700}
+:root[data-theme="dark"] .mg-apps .mg-tile .mg-ico{background:#3A2614}
+.mg-ico{background:var(--soft)}
+
+/* Stories : anneau aux couleurs du pays */
+.ring{background:conic-gradient(#F77F00,#FFB800,#009E60,#C8441C,#F77F00);box-shadow:0 0 0 2px var(--bd)}
+.ring.seen{background:#E3D3BC}
+.stn{font-weight:700}
+
+/* Puces / filtres / onglets */
+.chip{border:2px solid var(--bd);box-shadow:2px 2px 0 var(--bd);font-weight:700;background:var(--card)}
+.chip.on{background:var(--ink);color:#fff}
+:root[data-theme="dark"] .chip.on{background:var(--orange);color:#2A1608}
+.tabs,.seg{background:var(--soft);border:2px solid var(--bd)}
+.tab.on,.seg button.on{background:var(--ink)!important;color:#fff!important}
+.cnt-pill{background:var(--yellow);color:var(--ink);border:1.5px solid var(--bd)}
+.in{border:2px solid var(--bd);background:#FFFDF8;border-radius:13px}
+:root[data-theme="dark"] .in{background:#1F130A}
+.in:focus{outline:none;box-shadow:3px 3px 0 var(--orange)}
+.note{background:var(--soft);color:var(--ink);border:1.5px dashed var(--bd)}
+.badge{border:1.5px solid currentColor}
+.b-violet{background:#FFE1D2;color:#9A3412}
+.badge.b-dark{background:var(--ink);color:#fff}
+.bar span,.mg-bar i{background:linear-gradient(90deg,var(--orange),var(--yellow))}
+.wkbars i{background:linear-gradient(180deg,var(--yellow),var(--orange))}
+
+/* Fiches articles : étiquette de prix jaune penchée */
+.pcard{padding:8px}
+.tile{border-radius:14px;box-shadow:none;border:2px solid var(--bd)}
+.pname{font-weight:700;font-size:13.5px}
+.price{color:var(--ink)}
+.pcard .price{display:inline-block;background:var(--yellow);color:#2A1608;border:2px solid var(--bd);border-radius:9px;padding:1px 8px;transform:rotate(-3deg);font-size:15px;box-shadow:2px 2px 0 var(--bd)}
+.pcard:nth-child(even) .price{transform:rotate(2.5deg)}
+.pfoot{padding-top:6px}
+.add{background:var(--green)!important;border:2px solid var(--bd);box-shadow:2px 2px 0 var(--bd)!important;border-radius:12px}
+.add.in{background:var(--ink)!important}
+.fav{border:2px solid var(--bd);box-shadow:2px 2px 0 var(--bd)}
+.fav.on{background:var(--terra)}
+
+/* Boutiques */
+.shop-cover{border-bottom:var(--bdw) solid var(--bd)}
+.avatar{border:var(--bdw) solid var(--bd)!important;box-shadow:2px 2px 0 var(--bd)!important;border-radius:50%}
+.cover{border-bottom:var(--bdw) solid var(--bd)}
+.shstats{background:var(--card);border:var(--bdw) solid var(--bd);box-shadow:var(--shd)}
+.shstats div{border-right:2px solid var(--line)}
+.sh-acts .sh-fol{background:var(--yellow)!important;color:var(--ink)!important;border:var(--bdw) solid var(--bd)!important;box-shadow:var(--shd)!important}
+.sh-acts .sh-fol.on{background:var(--green-soft)!important;color:var(--green-d)!important}
+
+/* Barre du bas : encre brune, bouton Vendre orange */
+.nav.nav5,.nav.nav-v{background:var(--ink)!important;border:var(--bdw) solid var(--bd);border-bottom:0;box-shadow:0 -6px 20px -10px rgba(42,22,8,.5)}
+.nav.nav5 a,.nav.nav-v button{color:#D8C4A6!important}
+.nav.nav5 a.on,.nav.nav-v button.on{color:var(--yellow)!important}
+.nav.nav5 a.on svg,.nav.nav-v button.on svg{stroke:var(--yellow)!important}
+.nav.nav5 a.nv-sell,.nav.nav-v button.nv-sell{color:#FFD18A!important}
+.nav.nav5 .nv-plus,.nav.nav-v .nv-plus{background:var(--orange)!important;border:var(--bdw) solid var(--bg);box-shadow:0 0 0 2.5px var(--bd),3px 4px 0 2.5px var(--bd)!important;color:var(--ink)}
+.nav.nav5 a.nv-sell.on .nv-plus,.nav.nav-v button.nv-sell.on .nv-plus{background:var(--yellow)!important}
+.nav .cnt{background:var(--yellow);color:#2A1608;border:1.5px solid var(--bd)}
+:root[data-theme="dark"] .nav.nav5,:root[data-theme="dark"] .nav.nav-v{background:#0F0904!important}
+
+/* Barre « Commander sur WhatsApp » de la fiche article */
+.buybar{background:var(--bg);border-top:var(--bdw) solid var(--bd);box-shadow:0 -8px 20px -12px rgba(42,22,8,.45)}
+.buybar .bb-cart{color:var(--ink)}
+
+/* Bandeaux défilants et blocs sombres */
+.ticker{background:var(--yellow);border:2px solid var(--bd);color:#2A1608}
+.ticker.dark,.stat.dark,.mg-live,.mg-livebar,.mg-win,.mg-coach{background:var(--ink)!important;color:#fff}
+.ticker.dark .tk-item b{color:var(--yellow)}
+.stat.dark{box-shadow:3px 3px 0 var(--orange)!important}
+.linkbox{background:var(--soft);color:var(--ink)}
+.mg-ai{background:var(--soft);border:2px solid var(--bd)}
+.mg-drop{border-color:var(--orange)}
+.mg-hunt{background:var(--soft)}
+td{border-top-color:var(--line)}
+:focus-visible{outline-color:var(--orange)}
+
+/* Petits badges, rayons, galerie */
+.pbadge{border:2px solid var(--bd);box-shadow:none}
+.pbadge.b1{background:var(--terra)}.pbadge.b2{background:var(--orange);color:#2A1608}.pbadge.b3{background:var(--green)}
+.rayon{border:var(--bdw) solid var(--bd);box-shadow:var(--shd)}
+.rayon b{font-family:var(--display);font-weight:800;background:linear-gradient(transparent,rgba(42,22,8,.88))}
+.rayon small{color:var(--ink);background:var(--yellow);border:1.5px solid var(--bd)}
+.safebar{border:2px solid var(--bd);box-shadow:var(--shd)}
+.catbar{background:var(--yellow)!important;border-color:var(--bd)!important;color:#2A1608!important}.catbar small{color:#5A3A1A!important}
+.galwrap{border:var(--bdw) solid var(--bd);box-shadow:5px 5px 0 var(--bd)}
+.cover .ball{display:none}
+.cover{border-radius:0 0 26px 26px}
+/* Prix sur la fiche article : grande étiquette jaune */
+body[data-page="produit"] .card .price{display:inline-block;background:var(--yellow);color:#2A1608;border:var(--bdw) solid var(--bd);border-radius:11px;padding:2px 10px;transform:rotate(3deg);box-shadow:var(--shd);font-size:20px}
+:root[data-theme="dark"] a{color:#FFB070}
+:root[data-theme="dark"] .cnt-pill{background:var(--yellow);color:#2A1608}
+:root[data-theme="dark"] .tab{color:var(--muted)}
+:root[data-theme="dark"] .ring.seen{background:#4A3320}
