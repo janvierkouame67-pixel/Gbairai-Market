@@ -537,12 +537,29 @@ function vLivreur(arg){
   const d=LV.d;
   h+='<section class="card stack"><div class="row between"><b>'+esc(d.boutique)+'</b><span class="badge b-violet">n° '+esc(oid.slice(0,8).toUpperCase())+'</span></div>'+
     '<div class="small">👤 <b>'+esc(d.client_nom||'Client')+'</b>'+(d.client_adresse?'<br>📍 '+esc(d.client_adresse):'')+'</div>'+
-    (d.items||[]).map(it=>'<div class="row between small"><span>'+it.qty+' × '+esc(it.nom)+'</span></div>').join('')+'<div class="row between"><b>À encaisser (si paiement à la livraison)</b><b>'+fmt(d.total)+' F</b></div>'+
+    (d.items||[]).map(it=>'<div class="row between small"><span>'+it.qty+' × '+esc(it.nom)+'</span></div>').join('')+livEncaisse(d)+
     '<div class="grid2">'+(d.client_tel?'<a class="btn btn-g btn-s" href="tel:'+esc(String(d.client_tel).replace(/\s/g,''))+'">📞 Appeler</a>':'')+(d.client_adresse?'<a class="btn btn-w btn-s" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(d.client_adresse+', Côte d\'Ivoire')+'">🧭 Itinéraire</a>':'')+'</div></section>';
+  h+=livCode(d);
   h+='<section class="card stack py-livgo'+(LV.watch!=null?' on':'')+'">'+(LV.watch!=null?'<b style="font-size:18px">🟢 Position partagée</b><span class="small" id="py-livst">'+esc(LV.st||'Recherche du GPS…')+'</span><span class="small muted">Gardez cette page ouverte pendant la course. Le client voit votre moto sur sa carte.</span><button type="button" class="btn btn-w" data-a="pyLivStop">Arrêter</button>':
     '<b style="font-size:18px">Partager ma position</b><span class="small muted">Le client voit seulement votre position pendant cette course, rien d\'autre.</span><button type="button" class="btn btn-o btn-block" data-a="pyLivGo">▶ Démarrer</button>')+'</section>';
   return h+'</div>';
 }
+const MODELIB={commune:'Même commune',abidjan:'Autre commune d\'Abidjan',ville:'Autre ville (par car)',retrait:'Retrait sur place'};
+function livEncaisse(d){const f=d.frais_livraison||0,t=(d.total||0)+f;
+  if(!d.livraison_mode)return '<div class="row between"><b>À encaisser (si paiement à la livraison)</b><b>'+fmt(d.total)+' F</b></div>';
+  const enc=d.paiement==='avance'?0:d.paiement==='avance_frais'?d.total||0:t;
+  return '<div class="small">🚚 '+esc(MODELIB[d.livraison_mode]||'')+' · frais '+(f?fmt(f)+' F':'offerts')+'</div><div class="row between"><b>💵 À encaisser à la remise</b><b style="font-size:18px">'+(enc?fmt(enc)+' F':'Rien, déjà payé')+'</b></div>';}
+function livCode(d){
+  if(d.livree_code||d.livraison==='livree')return '<section class="card stack"><div class="good"><b>✅ Commande livrée et confirmée.</b> Merci pour la course !</div></section>';
+  if(!d.a_code)return '';
+  return '<form class="card stack" data-f="pyLivCode" style="gap:8px"><b>🔒 Code du client</b><span class="small muted">Remettez l\'article, encaissez, puis demandez au client son code à 4 chiffres. La commande passe « livrée » tout de suite.</span><div class="row" style="gap:6px"><input class="in" name="code" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required placeholder="4 chiffres" style="flex:1;letter-spacing:6px;font-weight:800" aria-label="Code du client"><button class="btn btn-g" type="submit">Valider</button></div></form>';}
+async function livreurCode(code){const g=G();
+  try{const r=await g.q(g.sb.rpc('livreur_confirmer',{oid:LV.oid,cle:LV.cle,c:String(code||'').trim()}));
+    const M={ok:'✅ Livraison confirmée ! Le vendeur et le client sont prévenus.',faux:'Code faux. Vérifiez avec le client.',bloque:'Trop d\'essais : appelez le vendeur.',aucun:'Pas de code pour cette commande : appelez le vendeur.',deja:'Déjà confirmée.',annulee:'Commande annulée.',introuvable:'Lien invalide.'};
+    toast(M[r]||'Erreur');
+    if(r==='ok'||r==='deja'){try{fetch('/api/notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'livre',order_id:LV.oid,cle:LV.cle})}).catch(()=>{});}catch(e){}
+      livreurStop();LV.d=Object.assign({},LV.d,{livree_code:true,livraison:'livree'});rerender();}
+  }catch(e){toast(g.errMsg(e));}}
 async function livreurGo(){
   const g=G();if(!navigator.geolocation)return toast('GPS non disponible sur ce téléphone');
   let last=0;LV.st='Recherche du GPS…';
@@ -701,6 +718,7 @@ function brancher(){
         if(v&&v>=p.prix)return toast('« '+p.nom+' » : le prix magique doit être plus bas que '+fmt(p.prix)+' F');if((p.prix_magique||null)!==v)ch.push([p.id,v]);}
       if(!ch.length)return toast('Rien à changer');
       g.act(async()=>{for(const c of ch)await g.q(g.sb.from('products').update({prix_magique:c[1]}).eq('id',c[0]));},'🌙 Prix magiques enregistrés');},
+    pyLivCode:d=>livreurCode(d.code),
     pyIaInfo:d=>{const s=g.myShop();g.act(()=>g.q(g.sb.from('shops').update({assistant_info:String(d.info||'').slice(0,800)}).eq('id',s.id)),'Consignes enregistrées');},
   });
   return true;
