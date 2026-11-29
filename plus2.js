@@ -552,7 +552,10 @@ function livEncaisse(d){const f=d.frais_livraison||0,t=(d.total||0)+f;
 function livCode(d){
   if(d.livree_code||d.livraison==='livree')return '<section class="card stack"><div class="good"><b>✅ Commande livrée et confirmée.</b> Merci pour la course !</div></section>';
   if(!d.a_code)return '';
-  return '<form class="card stack" data-f="pyLivCode" style="gap:8px"><b>🔒 Code du client</b><span class="small muted">Remettez l\'article, encaissez, puis demandez au client son code à 4 chiffres. La commande passe « livrée » tout de suite.</span><div class="row" style="gap:6px"><input class="in" name="code" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required placeholder="4 chiffres" style="flex:1;letter-spacing:6px;font-weight:800" aria-label="Code du client"><button class="btn btn-g" type="submit">Valider</button></div></form>';}
+  const c=LV.code||'';
+  return '<section class="card stack lvpad" aria-label="Code du client"><b>🔒 Code du client</b><span class="small">Remettez l\'article, encaissez, puis tapez le code à 4 chiffres que le client vous donne.</span>'+
+    '<div class="lvpad-show" aria-live="polite">'+[0,1,2,3].map(i=>'<i class="'+(c[i]?'on':'')+'">'+(c[i]||'')+'</i>').join('')+'</div>'+
+    '<div class="lvpad-keys">'+['1','2','3','4','5','6','7','8','9','del','0','ok'].map(k=>'<button type="button" data-a="pyKey" data-v="'+k+'" class="'+(k==='ok'?'ok':k==='del'?'del':'')+'"'+(k==='ok'&&c.length<4?' disabled':'')+' aria-label="'+(k==='del'?'Effacer':k==='ok'?'Valider':k)+'">'+(k==='del'?'⌫':k==='ok'?'✔':k)+'</button>').join('')+'</div></section>';}
 async function livreurCode(code){const g=G();
   try{const r=await g.q(g.sb.rpc('livreur_confirmer',{oid:LV.oid,cle:LV.cle,c:String(code||'').trim()}));
     const M={ok:'✅ Livraison confirmée ! Le vendeur et le client sont prévenus.',faux:'Code faux. Vérifiez avec le client.',bloque:'Trop d\'essais : appelez le vendeur.',aucun:'Pas de code pour cette commande : appelez le vendeur.',deja:'Déjà confirmée.',annulee:'Commande annulée.',introuvable:'Lien invalide.'};
@@ -698,7 +701,7 @@ function brancher(){
     pyTr3:t=>{Y.tr3[t.dataset.id]=t.checked;LSset('gbairai-tr3',Y.tr3);rerender();},
     pyTrPaye:t=>g.act(()=>g.q(g.sb.from('orders').update({tranches_payees:+t.dataset.v}).eq('id',t.dataset.id)),'Tranche enregistrée ✔'),
     pyMagAlerte:()=>magiqueAlerte(),
-    pyLivLien:t=>livreurLien(t.dataset.id),pyLivGo:()=>livreurGo(),pyLivStop:()=>livreurStop(),
+    pyLivLien:t=>livreurLien(t.dataset.id),pyKey:t=>{const v=t.dataset.v;let c=LV.code||'';if(v==='del')c=c.slice(0,-1);else if(v==='ok'){if(c.length===4){livreurCode(c);LV.code='';}return;}else if(c.length<4)c+=v;LV.code=c;if(navigator.vibrate)try{navigator.vibrate(15);}catch(e){}rerender();},pyLivGo:()=>livreurGo(),pyLivStop:()=>livreurStop(),
     pyMoi:()=>g.geo(p=>{Y.moi=p;rerender();}),
     pyStockIA:()=>stockIA(),
     pyShopOpt:t=>{const s=g.myShop();if(!s)return;const ch={};ch[t.dataset.id]=t.checked;g.act(()=>g.q(g.sb.from('shops').update(ch).eq('id',s.id)),t.checked?'Activé ✔':'Désactivé');},
