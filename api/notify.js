@@ -97,6 +97,18 @@ module.exports = async (req, res) => {
       const n = await pushAll(subs, { title: '💬 ' + (c.client_nom || 'Un client') + ' vous écrit', body: c.last_msg, url: '/#discussion-' + c.id, tag: 'conv-' + c.id });
       return send(res, 200, { envoye: n });
     }
+    // Le livreur (lien secret, sans compte) vient de valider le code du client → prévenir le client et le vendeur
+    if (body.kind === 'livre') {
+      if (!UUID.test(body.order_id || '') || !UUID.test(body.cle || '')) return send(res, 400, { error: 'Commande invalide.' });
+      const o = (await get('orders?select=id,shop_id,hist,livree_code&id=eq.' + body.order_id + '&livreur_cle=eq.' + body.cle))[0];
+      const t = o && o.hist && o.hist.livree ? new Date(o.hist.livree).getTime() : 0;
+      if (!o || !o.livree_code || Date.now() - t > 180000) return send(res, 200, { envoye: 0 });
+      const s = (await get('shops?select=nom&id=eq.' + o.shop_id))[0] || {};
+      const num = o.id.slice(0, 8).toUpperCase();
+      const a = await pushAll(await get('push_subs?select=endpoint,p256dh,auth&orders=cs.%7B' + o.id + '%7D'), { title: (s.nom || 'Gbairai Market') + ' · n° ' + num, body: ETAPES.livree, url: '/#suivi-' + o.id, tag: 'cmd-' + o.id });
+      const b = await pushAll(await get('push_subs?select=endpoint,p256dh,auth&vendeur_shop=eq.' + o.shop_id), { title: '✅ Commande n° ' + num + ' livrée', body: 'Le livreur a validé le code du client.', url: '/#vendeur', tag: 'liv-' + o.id });
+      return send(res, 200, { envoye: a + b });
+    }
     const auth = req.headers.authorization || '';
     if (!/^Bearer .+/.test(auth)) return send(res, 401, { error: 'Connectez-vous.' });
     const u = await fetch(URL_SB + '/auth/v1/user', { headers: { apikey: ANON, Authorization: auth } });
