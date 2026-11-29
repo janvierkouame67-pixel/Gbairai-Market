@@ -30,14 +30,14 @@ module.exports = async (req, res) => {
   const host = req.headers['x-forwarded-host'] || req.headers.host || 'gbairai-market.vercel.app';
   const base = 'https://' + host;
   let title = 'Gbairai Market', desc = "Toutes les boutiques de Côte d'Ivoire au même endroit. Commandez directement sur WhatsApp.";
-  let image = base + '/og2.jpg', drawn = true, target = '/', url = base;
+  let image = base + '/og2.jpg?v=wax', drawn = true, target = '/', url = base;
   try {
     if (q.v) {
       // Invitation des vendeurs : /vendre
       target = '/#vendeur'; url = base + '/vendre';
       title = 'Crée ta boutique en ligne GRATUITE · Gbairai Market';
       desc = 'Prête en 2 minutes sur ton téléphone. Tes articles avec photos et prix, et tes clients commandent directement sur ton WhatsApp.';
-      image = base + '/og-vendre.jpg';
+      image = base + '/og-vendre.jpg?v=wax';
     } else if (q.b && /^[a-z0-9-]{1,80}$/.test(q.b)) {
       target = '/#boutique-' + q.b; url = base + '/b/' + q.b;
       if (q.c && /^[A-Za-z0-9]{2,20}$/.test(q.c)) target = '/?c=' + q.c.toUpperCase() + '#boutique-' + q.b;
@@ -47,7 +47,7 @@ module.exports = async (req, res) => {
         title = s.nom + (s.verification === 'verifie' ? ' ✅' : '') + ' · Gbairai Market';
         desc = (s.description ? s.description + ' · ' : '') + '📍 ' + place(s) + ' · Commande directe sur WhatsApp';
         const og = await ogImage(s.id);
-        if (og) image = og; else { image = (prods[0] && prods[0].photo) || s.logo || image; drawn = image === base + '/og2.jpg'; }
+        if (og) image = og; else { image = (prods[0] && prods[0].photo) || s.logo || image; drawn = image === base + '/og2.jpg?v=wax'; }
       }
     } else if (q.p && /^[0-9a-f-]{36}$/i.test(q.p)) {
       target = '/#produit-' + q.p; url = base + '/p/' + q.p;
