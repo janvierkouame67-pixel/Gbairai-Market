@@ -209,3 +209,39 @@ body[data-page="decouvrir"] .nav.nav5{background:#0F0904!important}
 .dc-ht{flex:1;display:flex;flex-direction:column;min-width:0;padding-left:14px}
 .dc-ht b{font:800 17px var(--display)}.dc-ht small{font-size:12px;color:#5A3A1A;line-height:1.25}
 .dc-home svg{transform:rotate(180deg);flex:none;margin-right:6px;background:#FFB800;border:2px solid #2A1608;border-radius:50%;padding:3px;width:28px;height:28px}
+
+/* ===== Bonheur (bonheur.js) : Gbê, réactions, merci ===== */
+#gbe-pop{position:fixed;right:14px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;align-items:flex-end;gap:4px;pointer-events:none;opacity:0;transform:translateY(30px) scale(.6)}
+#gbe-pop.on{animation:gbePop 2.2s ease forwards}
+#gbe-pop.on .gbe-svg{animation:gbeDanse .45s ease-in-out 4 alternate}
+@keyframes gbePop{0%{opacity:0;transform:translateY(30px) scale(.6)}12%{opacity:1;transform:translateY(0) scale(1.05)}20%{transform:scale(1)}85%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(20px) scale(.8)}}
+@keyframes gbeDanse{0%{transform:rotate(-12deg) translateY(0)}100%{transform:rotate(12deg) translateY(-8px)}}
+.gbe-bul{background:#fff;color:#2A1608;border:2.5px solid #2A1608;box-shadow:3px 3px 0 #2A1608;border-radius:14px;padding:7px 11px;font:800 13px var(--body);transform:rotate(-4deg);margin-bottom:40px;white-space:nowrap}
+.gbe-vide{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:6px}
+.gbe-vide .gbe-svg{animation:gbeFlotte 2.4s ease-in-out infinite}
+.gbe-vide .gbe-bul{margin:0;white-space:normal;max-width:260px;text-align:center}
+@keyframes gbeFlotte{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+.reac-l{display:flex;flex-wrap:wrap;gap:8px}
+.reac-b{border:2px solid var(--bd);box-shadow:2px 2px 0 var(--bd);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 12px;font:700 13px var(--body);cursor:pointer;display:inline-flex;gap:5px;align-items:center}
+.reac-b b{font-family:var(--display)}
+.reac-b.on{background:var(--yellow);color:#2A1608}
+.reac-b.pop{animation:reacPop .35s ease}
+.reac-b:active{transform:translate(2px,2px);box-shadow:none}
+@keyframes reacPop{50%{transform:scale(1.18) rotate(-4deg)}}
+#gbe-merci{position:fixed;inset:0;z-index:80;background:rgba(42,22,8,.55);display:grid;place-items:center;padding:20px;opacity:0;transition:opacity .25s}
+#gbe-merci.on{opacity:1}
+#gbe-merci .gm-conf{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#gbe-merci .gm-conf i{position:absolute;top:-20px;width:10px;height:15px;border:1.5px solid #2A1608;animation:gmTombe 2s linear infinite}
+@keyframes gmTombe{to{transform:translateY(110vh) rotate(540deg)}}
+.gm-card{position:relative;width:min(360px,100%);background:#FFF4E3;color:#2A1608;border:3px solid #2A1608;box-shadow:8px 8px 0 #2A1608;border-radius:28px;overflow:hidden;text-align:center;padding:0 20px 20px;transform:rotate(-2deg) scale(.8);transition:transform .35s cubic-bezier(.2,1.6,.4,1)}
+#gbe-merci.on .gm-card{transform:rotate(-2deg) scale(1)}
+.gm-wax{height:58px;margin:0 -20px;background:var(--wax);background-size:40px;border-bottom:3px solid #2A1608}
+.gm-av{display:flex;justify-content:center;margin-top:-44px}
+.gm-av .avatar{width:84px!important;height:84px!important;font-size:28px;border-width:3px!important}
+.gm-card h2{font:800 28px var(--display);margin-top:8px}
+.gm-mot{font-size:15.5px;line-height:1.45;margin:8px 0 0}
+.gm-sig{font-weight:800;color:#6E5843;margin:6px 0 0;font-size:14px}
+.gm-acts{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.gm-gbe{position:absolute;right:-6px;bottom:-8px;transform:rotate(12deg)}
+.gm-gbe .gbe-svg{animation:gbeDanse .5s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){#gbe-pop.on .gbe-svg,.gbe-vide .gbe-svg,.gm-gbe .gbe-svg,#gbe-merci .gm-conf i{animation:none}}
