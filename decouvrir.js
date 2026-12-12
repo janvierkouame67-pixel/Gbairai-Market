@@ -5,7 +5,7 @@
 (function(){
 'use strict';
 const G=()=>window.GB;
-const FONDS=[['#F77F00','#C8441C'],['#C8441C','#6E2410'],['#FFB800','#E06A00'],['#5A3418','#2A1608'],['#E2571E','#8A2E0C'],['#D49A00','#7A4A00']];
+const FONDS=[['#B8902F','#8C6A2B'],['#8C6A2B','#0A2E25'],['#E9D9A6','#A88328'],['#2C4A40','#0E3B30'],['#B8902F','#0E3B30'],['#C9A85A','#6B5320']];
 let ordre=null,ordreJour='';
 
 // Mélange stable pour la journée : on ne revoit pas toujours les mêmes en premier, sans tout changer à chaque fois.
@@ -54,7 +54,7 @@ function vDecouvrir(){
 }
 function bandeau(){
   const L=articles().slice(0,3);if(!L.length)return '';
-  return '<a class="dc-home" href="#decouvrir"><span class="dc-ims">'+L.map(p=>'<img src="'+G().esc(p.photo)+'" alt="" loading="lazy">').join('')+'</span><span class="dc-ht"><b>▶ Découvrir</b><small>Les articles en plein écran, un doigt vers le haut</small></span>'+G().ic('back',20,'#2A1608')+'</a>';
+  return '<a class="dc-home" href="#decouvrir"><span class="dc-ims">'+L.map(p=>'<img src="'+G().esc(p.photo)+'" alt="" loading="lazy">').join('')+'</span><span class="dc-ht"><b>▶ Découvrir</b><small>Les articles en plein écran, un doigt vers le haut</small></span>'+G().ic('back',20,'#0E3B30')+'</a>';
 }
 
 function brancher(){

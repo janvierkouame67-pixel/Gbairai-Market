@@ -75,10 +75,10 @@ module.exports = async (req, res) => {
 <meta property="og:image" content="${esc(image)}">${drawn ? '\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">' : ''}
 <meta property="og:url" content="${esc(url)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#5B21B6">
+<meta name="theme-color" content="#0E3B30">
 <link rel="icon" href="/icons/logo.svg">
 <meta http-equiv="refresh" content="0;url=${esc(target)}">
 <script>location.replace(${JSON.stringify(target)})</script>
-</head><body style="font-family:sans-serif;background:#F5F3FF;color:#1B1033;text-align:center;padding:40px">
+</head><body style="font-family:sans-serif;background:#F5F3FF;color:#10251F;text-align:center;padding:40px">
 <p>Ouverture de <a href="${esc(target)}">${esc(title)}</a>…</p></body></html>`);
 };
