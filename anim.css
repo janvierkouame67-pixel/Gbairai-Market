@@ -18,9 +18,6 @@
 .an-shine{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.38) 48%,transparent 62%);background-size:260% 100%;background-position:var(--an-sx,50%) 0;mix-blend-mode:soft-light}
 .galwrap.an-idle .an-shine{animation:anReflet 6s ease-in-out infinite}
 @keyframes anReflet{0%,100%{background-position:90% 0}50%{background-position:10% 0}}
-.pp.big .price{position:relative;overflow:hidden}
-.pp.big .price::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.7) 50%,transparent 70%);background-size:250% 100%;animation:anBrille 3.5s ease-in-out infinite;pointer-events:none}
-@keyframes anBrille{0%,60%{background-position:130% 0}100%{background-position:-130% 0}}
 
 /* 3. Vue 360° */
 .an-360b{position:absolute;left:12px;bottom:12px;z-index:2;border:2.5px solid #2A1608;background:#FFB800;color:#2A1608;border-radius:12px;padding:6px 11px;font:800 13px var(--display,inherit);box-shadow:3px 3px 0 #2A1608;cursor:pointer}
@@ -86,7 +83,6 @@
 #app>.loading::before,#app>.loading::after{content:"";display:block;width:min(88vw,420px);height:120px;border:3px solid #2A1608;border-radius:20px;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%) 0 0/220% 100%,var(--wax) 0 0/40px;opacity:.5;animation:anCharge 1.4s linear infinite}
 #app>.loading::after{height:80px;width:min(70vw,330px);animation-delay:.2s}
 @keyframes anCharge{from{background-position:130% 0,0 0}to{background-position:-130% 0,0 0}}
-.price.an-roule{font-variant-numeric:tabular-nums}
 .pct.an-pop{animation:anPop .7s cubic-bezier(.2,1.6,.4,1) .5s both}
 @keyframes anPop{0%{transform:scale(0) rotate(-30deg)}70%{transform:scale(1.2) rotate(6deg)}100%{transform:scale(1) rotate(0)}}
 
@@ -104,7 +100,7 @@
 @media (max-width:420px){.an-px.a{opacity:.85}.an-px.b{right:58px}}
 
 @media (prefers-reduced-motion:reduce){
-  .galwrap.an-idle,.galwrap.an-idle .an-shine,.pp.big .price::after,.an-coin,.pct.an-pop,#app>.loading::before,#app>.loading::after{animation:none}
+  .galwrap.an-idle,.galwrap.an-idle .an-shine,.an-coin,.pct.an-pop,#app>.loading::before,#app>.loading::after{animation:none}
   #an-pagne{display:none}
   .an-px{transform:none!important}
 }

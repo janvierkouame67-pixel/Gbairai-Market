@@ -1,7 +1,7 @@
 /* Gbairai Market : animations et 3D (29 nov. 2026).
    1. Vitrine 3D qui tourne (page boutique)        5. Pièce Coins et roue du vendredi en 3D (#cadeaux)
    2. Carte en relief (photo de la fiche article)  6. Le pagne qui passe entre deux pages
-   3. Vue 360° quand l'article a 3 photos ou plus  7. Chargement wax + prix promo qui roule
+   3. Vue 360° quand l'article a 3 photos ou plus  7. Chargement wax (le prix ne bouge plus : plus lisible)
    4. Le colis 3D avant la carte « Merci »         8. Boutons qui s'enfoncent (vibration) + accueil en couches
    Tout est en CSS 3D léger, sans bibliothèque. Si le téléphone demande « moins d'animations », on reste calme.
    Ne touche pas au rendu des pages : on décore le HTML après chaque affichage. */
@@ -23,7 +23,7 @@ function apres(){
   const g=G();if(!g||!g.S||!g.S.loaded)return;const h=page();
   try{
     if(h.startsWith('boutique-'))vitrine(decodeURIComponent(h.slice(9)));
-    else if(h.startsWith('produit-')){const p=g.prodById(h.slice(8));if(p){relief();bouton360(p);prixRoule(p);}}
+    else if(h.startsWith('produit-')){const p=g.prodById(h.slice(8));if(p){relief();bouton360(p);}}
     else if(h==='cadeaux')cadeaux();
     else if(h==='accueil')couches();
   }catch(e){}
@@ -149,15 +149,6 @@ window.addEventListener('hashchange',()=>{const h=page();const a=avant;avant=h;
   let el=document.getElementById('an-pagne');if(!el){el=document.createElement('div');el.id='an-pagne';el.setAttribute('aria-hidden','true');document.body.appendChild(el);}
   el.classList.remove('go');void el.offsetWidth;el.classList.add('go');});
 
-/* ---------- 7. Prix promo qui roule ---------- */
-const R={pid:null};
-function prixRoule(p){
-  const g=G();if(!g.promoOn(p)||R.pid===p.id||calme())return;R.pid=p.id;
-  const el=app.querySelector('.pp.big .price');if(!el)return;
-  el.classList.add('an-roule');compte(el,p.prix_barre,g.prix(p),1100,v=>g.F(Math.round(v/50)*50));
-  setTimeout(()=>{if(el.isConnected)el.textContent=g.F(g.prix(p));},1250);
-  const pc=app.querySelector('.galwrap .pct.big');if(pc)pc.classList.add('an-pop');
-}
 
 /* ---------- 8. Boutons qui s'enfoncent + accueil en couches ---------- */
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.btn,.nv-sell');if(!b||b.disabled)return;vib(8);
