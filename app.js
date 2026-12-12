@@ -181,33 +181,19 @@ function vCredits(){const L=window.GB_CREDITS||[];
   return '<div class="wrap"><div class="row">'+back('#categories')+'<h1 style="font-size:20px">Crédits photos</h1></div><p class="small muted" style="margin:0">Les photos des catégories viennent de Pixabay (pixabay.com), sous licence Pixabay. Merci à leurs auteurs.</p><section class="card stack" style="gap:6px">'+
   (L.length?L.map(x=>'<div class="small" style="line-height:1.35"><b>'+esc(x[0])+'</b> : '+esc(x[2]||'auteur inconnu')+' · '+esc(x[3]||'licence libre')+' · <a href="'+esc(x[1])+'" target="_blank" rel="noopener">source</a></div>').join(''):'<p class="muted" style="margin:0">Chargement…</p>')+'</section></div>';}
 function vCategories(){const cs=CATS(),tc=typeCounts(),qv=ui.cq||'',all=S.products.filter(p=>p.visible&&p.stock>0);
-  return '<div class="wrap"><div class="row">'+back('#rayons')+'<h1 style="font-size:20px">Toutes les catégories</h1></div>'+
-  '<p class="muted small" style="margin:0">'+fmtN(nbTypes())+' catégories dans '+cs.length+' rayons. Touchez une image pour voir les articles.</p>'+
+  return '<div class="wrap"><div class="row">'+back('#accueil')+'<h1 style="font-size:20px">Rayons</h1></div>'+
+  '<p class="muted small" style="margin:0">Touchez un rayon, ou cherchez parmi '+fmtN(nbTypes())+' catégories.</p>'+
   '<label class="search" style="margin:0">'+ic('search',20,'#6B5B8C')+'<span hidden>Chercher une catégorie</span><input type="search" placeholder="Attiéké, perruque, pneu, frigo…" value="'+esc(qv)+'" data-i="cq" id="cq"></label>'+
   '<div class="stack" id="cat-res" style="gap:18px">'+catRes(qv,cs,tc,all)+'</div><p class="small muted" style="text-align:center">Photos : Pixabay (licence Pixabay). <a href="#credits-photos">Crédits photos</a></p></div>';}
 function catRes(qv,cs,tc,all){cs=cs||CATS();tc=tc||typeCounts();all=all||S.products.filter(p=>p.visible&&p.stock>0);
   const go=(c,t)=>' data-a="goType" data-c="'+esc(c.id)+'" data-t="'+esc(t)+'"';
   if(qv&&qv.trim().length>=2){const r=tFind(qv,120);return r.length?'<div class="tgrid">'+r.map(x=>tTile(x.c,x.t,{prods:all,n:tc[x.c.id+'|'+x.t],sub:x.c.nom,attrs:go(x.c,x.t)})).join('')+'</div>':'<p class="muted">Aucune catégorie pour « '+esc(qv)+' ».</p>';}
-  return cs.filter(c=>c.types.length).map(c=>'<section class="stack" style="gap:8px"><div class="sec-title" style="margin:0"><h2>'+esc(c.nom)+'</h2><span class="cnt-pill">'+c.types.length+'</span><a href="#rayon-'+esc(c.id)+'" class="small" style="font-weight:700;margin-left:auto">Ouvrir ›</a></div><div class="tgrid">'+
-    c.types.map(t=>tTile(c,t,{prods:all,n:tc[c.id+'|'+t],attrs:go(c,t)})).join('')+'</div></section>').join('');}
+  return '<div class="rayons">'+cs.map((c,i)=>{const n=rayonProds(c.id).length;return '<a class="rayon" href="#rayon-'+esc(c.id)+'">'+rImg(c,i)+(n?'<small>'+n+'</small>':'')+'<b>'+esc(c.nom)+'</b></a>';}).join('')+'</div>';}
 function rayonProds(id){const ok=new Set(S.shops.filter(s=>s.statut==='actif').map(s=>s.id));return S.products.filter(p=>p.visible&&p.stock>0&&ok.has(p.shop_id)&&(p.categorie||'autre')===id);}
 function rayonsHTML(){
   const tiles=dup=>CATS().map((c,i)=>{const n=rayonProds(c.id).length;if(c.id==='autre'&&!n)return '';
     return '<a class="rayon" href="#rayon-'+esc(c.id)+'"'+(dup?' aria-hidden="true" tabindex="-1"':'')+'>'+rImg(c,i)+(n?'<small>'+n+'</small>':'')+'<b>'+esc(c.nom)+'</b></a>';}).join('');
-  return '<div class="sec-title"><h2>Tous les rayons</h2><a href="#rayons" class="small" style="font-weight:700;margin-left:auto">Voir tout ›</a></div><div class="rail" data-rail><div class="rail-track">'+tiles(false)+tiles(true)+'</div></div><a class="safebar catbar" href="#categories"><span class="catbar-ims" aria-hidden="true">'+['mode|Robes','alimentation|Attiéké','tel|Smartphones','beaute|Perruques','auto|Pneus'].map(k=>'<img src="icons/types/'+(TIMG[k]||'1f6cd')+'.svg" alt="" loading="lazy">').join('')+'</span><span><b>'+fmtN(nbTypes())+' catégories en images</b><small>Trouvez exactement ce que vous cherchez</small></span>'+ic('back',16,'#5B21B6')+'</a>';}
-function vRayons(){return '<div class="wrap"><div class="row">'+back('#accueil')+'<h1 style="font-size:20px">Tous les rayons</h1></div><a class="safebar catbar" href="#categories"><span style="font-size:22px">🗂️</span><span><b>Voir les '+fmtN(nbTypes())+' catégories en images</b><small>Avec une recherche : attiéké, perruque, pneu…</small></span>'+ic('back',16,'#5B21B6')+'</a><div class="rayons">'+CATS().map((c,i)=>{const n=rayonProds(c.id).length;
-  return '<a class="rayon" href="#rayon-'+esc(c.id)+'">'+rImg(c,i)+(n?'<small>'+n+'</small>':'')+'<b>'+esc(c.nom)+'</b></a>';}).join('')+'</div></div>';}
-(function railLoop(){let el=null,pos=0,last=0,pause=0;const red=matchMedia('(prefers-reduced-motion: reduce)');
-  const step=t=>{const r=document.querySelector('[data-rail]'),tr=r&&r.firstElementChild,k=tr?tr.children.length/2:0;
-    if(r&&k>=1){if(r!==el){el=r;pos=r.scrollLeft;}
-      const per=tr.children[k].offsetLeft-tr.children[0].offsetLeft;
-      if(Math.abs(r.scrollLeft-pos)>2)pos=r.scrollLeft;
-      if(t>pause&&!red.matches&&!document.hidden)pos+=Math.min(50,t-last)*0.035;
-      if(per>0&&pos>=per)pos-=per;
-      if(Math.abs(r.scrollLeft-pos)>=.5)r.scrollLeft=pos;}
-    last=t;requestAnimationFrame(step);};
-  ['pointerdown','pointermove','touchstart','wheel','focusin'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target&&e.target.closest&&e.target.closest('[data-rail]'))pause=performance.now()+2500;},{capture:true,passive:true}));
-  requestAnimationFrame(step);})();
+  return '<div class="sec-title"><h2>Tous les rayons</h2><a href="#rayons" class="small" style="font-weight:700;margin-left:auto">Voir tout ›</a></div><div class="rail" data-rail><div class="rail-track">'+tiles(false)+'</div></div>';}
 function vRayon(id){
   const cs=CATS(),i=cs.findIndex(x=>x.id===id),c=cs[i];
   if(!c)return '<div class="wrap"><div class="row">'+back('#accueil')+'<h1 style="font-size:20px">Rayon introuvable</h1></div></div>';
@@ -417,9 +403,9 @@ function presenceHTML(s,admin){if(enLigne(s))return '<span class="pres on">En li
   if(s.vu_le&&(admin||Date.now()-new Date(s.vu_le)<864e5))return '<span class="pres">'+(admin?'Vu ':'Actif ')+ago(s.vu_le)+'</span>';
   return admin?'<span class="pres off">Jamais connecté</span>':'';}
 function ago(d){const m=Math.round((Date.now()-new Date(d))/6e4);return m<1?'à l\'instant':m<60?'il y a '+m+' min':m<1440?'il y a '+Math.round(m/60)+' h':'il y a '+Math.round(m/1440)+' j';}
-function ticker(items,dark){if(!items.length)return '';const one=items.map(t=>'<span class="tk-item">'+t+'</span>').join('<span class="tk-dot" aria-hidden="true">✦</span>');
-  const dur=Math.max(18,items.length*5);
-  return '<div class="ticker'+(dark?' dark':'')+'" role="marquee" aria-label="Infos en direct"><div class="tk-track" style="animation-duration:'+dur+'s">'+one+'<span class="tk-dot" aria-hidden="true">✦</span>'+one+'<span class="tk-dot" aria-hidden="true">✦</span></div></div>';}
+// Infos importantes : une petite liste fixe (avant : un bandeau qui défilait, difficile à lire)
+function ticker(items,dark){if(!items.length)return '';
+  return '<ul class="infos'+(dark?' dark':'')+'" aria-label="Infos du jour">'+items.slice(0,3).map(t=>'<li>'+t+'</li>').join('')+'</ul>';}
 function inPer(d,days){return !days||Date.now()-new Date(d)<days*DAY;}
 function trend(cur,prev){if(!prev)return cur?'<em class="up">nouveau</em>':'';const v=Math.round((cur-prev)/prev*100);return '<em class="'+(v>=0?'up':'down')+'">'+(v>=0?'▲ ':'▼ ')+Math.abs(v)+' %</em>';}
 function kpi(v,l,t,c){return '<div class="kpi'+(c?' '+c:'')+'"><span>'+l+'</span><b class="num">'+v+'</b>'+(t||'')+'</div>';}
@@ -487,13 +473,15 @@ async function clientSync(){
     S.synced=true;lsSet('gbairai-favoris',favs);lsSet('gbairai-suivis',follows);lsSet('gbairai-mes-commandes',myOrders);await clientSave();pushSync();render(true);
   }catch(e){}}
 function vCompte(){
-  let h='<div class="wrap"><div class="row">'+back('#accueil')+'<h1 style="font-size:20px">Mon compte</h1></div>'+prefsHTML()+'<div class="moi-grid"><a class="moi-it" href="#aide"><i>💡</i>Comment ça marche ?</a><button type="button" class="moi-it" data-a="bulle"><i>💬</i>Discuter avec l\'équipe</button><a class="moi-it" href="#verifier"><i>🛡️</i>Vérifier un numéro</a><a class="moi-it" href="#vendeur"><i>🏪</i>'+(myShop()?'Ma boutique':'Je suis vendeur')+'</a></div><a class="btn btn-w btn-block" href="#reglement">⚖️ Règlement intérieur</a>';
+  // Simple : d'abord le compte et les commandes ; l'aide, l'affichage et le règlement en bas (moi-fin).
+  const fin='<div class="moi-fin"><h2 style="font-size:16px;margin:8px 0 0">Aide et réglages</h2><div class="moi-grid"><a class="moi-it" href="#aide"><i>💡</i>Comment ça marche ?</a><button type="button" class="moi-it" data-a="bulle"><i>💬</i>Discuter avec l\'équipe</button><a class="moi-it" href="#gbe"><i>🤖</i>Demande à Gbê</a><a class="moi-it" href="#verifier"><i>🛡️</i>Vérifier un numéro</a><a class="moi-it" href="#vendeur"><i>🏪</i>'+(myShop()?'Ma boutique':'Je suis vendeur')+'</a></div><a class="btn btn-w btn-block" href="#reglement">⚖️ Règlement intérieur</a>'+prefsHTML()+'</div>';
+  let h='<div class="wrap"><div class="row">'+back('#accueil')+'<h1 style="font-size:20px">Mon compte</h1></div>';
   if(!S.user){const t=ui.cTab||'creer';
     return h+'<section class="hero"><span class="ball o" style="right:-46px;top:-46px;width:100px;height:100px"></span><h2 style="color:#fff;font-size:22px;margin:0">Votre compte Gbairai</h2><p style="margin:6px 0 0">Gratuit. Retrouvez vos commandes, vos favoris et vos boutiques sur tous vos téléphones.</p></section>'+
     '<div class="seg2">'+[['creer','Créer mon compte'],['login','Me connecter']].map(x=>'<button type="button" class="chip'+(t===x[0]?' on':'')+'" data-a="cTab" data-id="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+
     (t==='creer'?'<form class="card stack" data-f="csignup"><label class="lbl">Votre nom<input class="in" name="nom" required maxlength="80" autocomplete="name" value="'+esc(client.nom||'')+'" placeholder="Ex. : Fatou K."></label><label class="lbl">Numéro de téléphone<input class="in" name="phone" type="tel" required autocomplete="tel" value="'+esc(client.tel||'')+'" placeholder="07 XX XX XX XX"></label><label class="lbl">Mot de passe (6 caractères minimum)<input class="in" name="password" type="password" required minlength="6" autocomplete="new-password"></label><p class="small muted" style="margin:0">En créant un compte, vous acceptez le <a href="#reglement">règlement intérieur</a>.</p><button class="btn btn-v btn-block" type="submit">Créer mon compte</button><p class="small muted" style="margin:0">Pas de SMS, pas d\'e-mail : seulement votre numéro et un mot de passe.</p></form>'
     :'<form class="card stack" data-f="clogin"><label class="lbl">Numéro de téléphone<input class="in" name="phone" type="tel" required autocomplete="tel" placeholder="07 XX XX XX XX"></label><label class="lbl">Mot de passe<input class="in" name="password" type="password" required autocomplete="current-password"></label><button class="btn btn-v btn-block" type="submit">Me connecter</button>'+(S.settings.support_whatsapp?'<a class="small" target="_blank" rel="noopener" href="https://wa.me/'+waNum(S.settings.support_whatsapp)+'?text='+encodeURIComponent('Bonjour, j\'ai oublié le mot de passe de mon compte Gbairai.')+'">Mot de passe oublié ?</a>':'')+'</form>')+
-    (Object.keys(convMap).length?'<a class="card row between" href="#discussions" style="text-decoration:none;color:var(--ink)"><span>💬 <b>Mes discussions</b></span><span class="small" style="color:#6D28D9;font-weight:700">Ouvrir ›</span></a>':'')+alertCard('Recevoir les alertes sans compte')+installCard('Ouvrez vos boutiques en un geste.')+'</div>';}
+    (Object.keys(convMap).length?'<a class="card row between" href="#discussions" style="text-decoration:none;color:var(--ink)"><span>💬 <b>Mes discussions</b></span><span class="small" style="color:#6D28D9;font-weight:700">Ouvrir ›</span></a>':'')+alertCard('Recevoir les alertes sans compte')+installCard('Ouvrez vos boutiques en un geste.')+fin+'</div>';}
   const m=S.user.user_metadata||{},nom=S.cnom||m.nom||'',tel=m.phone||'',sh=myShop();
   const ini=(nom||'?').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
   const fl=follows.map(shopById).filter(Boolean);
@@ -506,7 +494,7 @@ function vCompte(){
   h+='<section class="card stack" id="mes-suivis"><h2 style="font-size:16px">Boutiques que je suis ('+fl.length+')</h2>'+(fl.length?fl.map(s=>'<div class="row between"><a class="row" href="#boutique-'+esc(s.slug)+'" style="gap:10px;min-width:0">'+avatar(s,40)+'<b style="min-width:0">'+esc(s.nom)+'</b></a><button type="button" class="btn btn-w btn-s" data-a="follow" data-id="'+s.id+'">Ne plus suivre</button></div>').join(''):'<p class="small muted" style="margin:0">Touchez « 🔔 Suivre la boutique » sur la page d\'une boutique.</p>')+'</section>';
   h+=installCard('Retrouvez vos commandes en un geste.');
   h+=isAdmin()?'<a class="btn btn-w btn-block" href="#admin">Administration</a>':'<a class="btn btn-w btn-block" href="#vendeur">'+(sh?'Mon espace vendeur':'🏪 Vendre sur Gbairai : créer ma boutique')+'</a>';
-  return h+'<button type="button" class="btn btn-w btn-block" data-a="logout">Se déconnecter</button></div>';
+  return h+fin+'<button type="button" class="btn btn-w btn-block" data-a="logout">Se déconnecter</button></div>';
 }
 
 /* ---------- DISCUSSIONS ---------- */
@@ -570,20 +558,12 @@ function vAccueil(){
   const cnt={};S.shops.filter(s=>s.statut==='actif').forEach(s=>{const v=villeOf(s);cnt[v]=(cnt[v]||0)+1;});
   const qs=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).concat(villes()).filter((v,i,a)=>a.indexOf(v)===i).slice(0,12);
   return '<div class="wrap"><div class="row between">'+logoHTML()+'<div class="row" style="gap:8px"><a class="icon-btn" href="#commandes" aria-label="Mes commandes">'+ic('truck',20,'#5B21B6')+'</a><a class="icon-btn favlink" href="#favoris" aria-label="Mes favoris">'+ic('heart',20,'#9D174D')+(favs.length?'<span class="cnt">'+favs.length+'</span>':'')+'</a><a class="icon-btn hd-compte" href="#compte" aria-label="Mon compte">'+ic('user',20,S.user?'#0E7A5F':'#5B21B6')+'</a>'+(isAdmin()?'<a class="btn btn-w btn-s" href="#admin">Admin</a>':'<a class="btn btn-w btn-s hd-vendre" href="#vendeur">Je suis vendeur</a>')+'</div></div>'+
-  storiesHTML()+annonceHTML('clients')+feteHTML()+'<section class="hero"><span class="ball o" style="right:-30px;top:-30px;width:140px;height:140px"></span><span class="ball g" style="right:70px;top:70px;width:38px;height:38px"></span><h1>Toutes les boutiques de Côte d\'Ivoire, au même endroit</h1><p>Choisissez, puis commandez directement sur WhatsApp</p>'+
-  '<label class="search">'+ic('search',20,'#6B5B8C')+'<span hidden>Rechercher</span><input id="q" type="search" placeholder="Robe, sneakers, iPhone, boutique…" value="'+esc(ui.q)+'" data-i="q"></label>'+(window.GBX&&GBX.homeSearch?GBX.homeSearch():'')+'</section>'+(window.GBX&&GBX.home?GBX.home():'')+
+  annonceHTML('clients')+feteHTML()+'<section class="hero"><span class="ball o" style="right:-30px;top:-30px;width:140px;height:140px"></span><span class="ball g" style="right:70px;top:70px;width:38px;height:38px"></span><h1>Toutes les boutiques de Côte d\'Ivoire, au même endroit</h1>'+
+  '<label class="search">'+ic('search',20,'#6B5B8C')+'<span hidden>Rechercher</span><input id="q" type="search" placeholder="Robe, sneakers, iPhone, boutique…" value="'+esc(ui.q)+'" data-i="q"></label>'+(window.GBX&&GBX.homeSearch?GBX.homeSearch():'')+'</section>'+
   '<div class="chips">'+['Tous'].concat(qs).map(x=>'<button type="button" class="chip'+(ui.quartier===x?' on':'')+'" data-a="quartier" data-id="'+esc(x)+'">'+(x==='Tous'?'Toute la Côte d\'Ivoire':esc(x)+(cnt[x]?' <small>'+cnt[x]+'</small>':''))+'</button>').join('')+'</div>'+
-  bannersHTML()+homeTicker()+mesBoutiquesHTML()+rayonsHTML()+promoAppHTML()+'<div class="hd-safe"><a class="safebar aidebar" href="#aide"><span style="font-size:20px">💡</span><span><b>Comment ça marche ?</b><small>Guides et vidéos pour bien utiliser l\'appli</small></span>'+ic('back',16,'#5B21B6')+'</a><a class="safebar" href="#verifier">'+ic('shield',20,'#0E7A5F')+'<span><b>Achetez en sécurité</b><small>Vérifiez un numéro avant de payer</small></span>'+ic('back',16,'#0E7A5F')+'</a></div>'+flashHTML()+'<div id="results" class="stack">'+results()+'</div></div>';
+  bannersHTML()+mesBoutiquesHTML()+rayonsHTML()+promoAppHTML()+'<div class="hd-safe" hidden><a class="safebar aidebar" href="#aide"><span style="font-size:20px">💡</span><span><b>Comment ça marche ?</b><small>Guides et vidéos pour bien utiliser l\'appli</small></span>'+ic('back',16,'#5B21B6')+'</a><a class="safebar" href="#verifier">'+ic('shield',20,'#0E7A5F')+'<span><b>Achetez en sécurité</b><small>Vérifiez un numéro avant de payer</small></span>'+ic('back',16,'#0E7A5F')+'</a></div>'+flashHTML()+'<div id="results" class="stack">'+results()+'</div>'+
+  (window.GBX&&GBX.home?'<div class="sec-title"><h2>Autres services</h2></div><div class="home-plus">'+GBX.home()+'</div>':'')+'</div>';
 }
-function homeTicker(){const act=S.shops.filter(s=>s.statut==='actif'),ok=new Set(act.map(s=>s.id));
-  const vis=S.products.filter(p=>p.visible&&p.stock>0&&ok.has(p.shop_id));
-  const it=[];
-  act.filter(s=>s.vedette).slice(0,4).forEach(s=>it.push('⭐ <a href="#boutique-'+esc(s.slug)+'">'+esc(s.nom)+'</a> · '+esc(place(s))));
-  vis.filter(promoOn).slice(0,4).forEach(p=>it.push('⚡ -'+pct(p)+' % : <a href="#produit-'+p.id+'">'+esc(p.nom)+'</a> <b>'+F(p.prix)+'</b>'));
-  vis.slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).slice(0,6).forEach(p=>it.push('🆕 <a href="#produit-'+p.id+'">'+esc(p.nom)+'</a> <b>'+F(prix(p))+'</b>'));
-  vis.filter(p=>p.stock<=3).slice(0,3).forEach(p=>it.push('⏳ Plus que '+p.stock+' : <a href="#produit-'+p.id+'">'+esc(p.nom)+'</a>'));
-  if(act.length)it.push('🏪 '+act.length+' boutique'+(act.length>1?'s':'')+' · '+vis.length+' articles · commande directe sur WhatsApp');
-  return ticker(it);}
 function results(){
   const qq=ui.q.trim().toLowerCase();
   const ok=s=>s.statut==='actif'&&(ui.quartier==='Tous'||villeOf(s)===ui.quartier);
@@ -593,10 +573,10 @@ function results(){
   ui.qN=shops.length+prods.length;
   const tf=qq.length>=2?tFind(qq,16):[],tcn=tf.length?typeCounts():{};
   let h=tf.length?'<div class="sec-title"><h2>Catégories</h2><span class="cnt-pill">'+tf.length+'</span></div><div class="trail">'+tf.map(x=>tTile(x.c,x.t,{n:tcn[x.c.id+'|'+x.t],sub:x.c.nom,attrs:' data-a="goType" data-c="'+esc(x.c.id)+'" data-t="'+esc(x.t)+'"'})).join('')+'</div>':'';
-  h+='<div class="sec-title"><h2>Boutiques</h2><span class="cnt-pill">'+shops.length+'</span></div>';
-  h+=shops.length?'<div class="shops">'+shops.map(shopCard).join('')+'</div>':'<p class="muted">Aucune boutique pour l\'instant.'+(S.shops.length?'':' <a href="#vendeur">Créez la première !</a>')+'</p>';
   h+='<div class="sec-title"><h2>Produits</h2><span class="cnt-pill">'+prods.length+'</span></div>';
   h+=prods.length?'<div class="pgrid">'+prods.map(pCard).join('')+'</div>':'<p class="muted">Aucun produit trouvé.</p>';
+  h+='<div class="sec-title"><h2>Boutiques</h2><span class="cnt-pill">'+shops.length+'</span></div>';
+  h+=shops.length?'<div class="shops">'+shops.map(shopCard).join('')+'</div>':'<p class="muted">Aucune boutique pour l\'instant.'+(S.shops.length?'':' <a href="#vendeur">Créez la première !</a>')+'</p>';
   return h;
 }
 function shopCard(s){const n=shopProducts(s.id).filter(p=>p.visible).length;
@@ -888,22 +868,17 @@ function productForm(s){
   if(ui.extras===undefined)ui.extras=(p.photos||[]).map(u=>({url:u}));
   const pf=p.promo_fin?new Date(p.promo_fin):null,pfv=pf?new Date(pf-pf.getTimezoneOffset()*6e4).toISOString().slice(0,16):'';
   const cs=CATS(),cur=(formCache&&formCache.categorie)||(cs.some(c=>c.id===p.categorie)?p.categorie:cs[0].id),curT=formCache?formCache.type:(p.type||'');
-  const pick='<div class="stack" style="gap:6px"><span class="small" style="font-weight:700">1. Choisissez le type d\'article</span><div class="rpick">'+cs.map((c,i)=>'<label class="rayon'+(c.id===cur?' on':'')+'"><input type="radio" name="categorie" value="'+esc(c.id)+'"'+(c.id===cur?' checked':'')+'>'+rImg(c,i)+'<b>'+esc(c.nom)+'</b></label>').join('')+'</div></div>'+
-    '<div class="stack" style="gap:6px"><span class="small" style="font-weight:700">2. Précisez en touchant une image</span><label class="search tq">'+ic('search',18,'#6B5B8C')+'<span hidden>Chercher une catégorie</span><input type="search" id="f-tq" placeholder="Chercher parmi '+fmtN(nbTypes())+' catégories…" autocomplete="off"></label><div class="tgrid tpick" id="f-tpick">'+tpickInner(cur,curT,'')+'</div>'+
+  const pick='<div class="stack" style="gap:6px"><span class="small" style="font-weight:700">Choisissez le rayon</span><div class="rpick">'+cs.map((c,i)=>'<label class="rayon'+(c.id===cur?' on':'')+'"><input type="radio" name="categorie" value="'+esc(c.id)+'"'+(c.id===cur?' checked':'')+'>'+rImg(c,i)+'<b>'+esc(c.nom)+'</b></label>').join('')+'</div></div>'+
+    '<div class="stack" style="gap:6px"><span class="small" style="font-weight:700">Précisez (facultatif)</span><label class="search tq">'+ic('search',18,'#6B5B8C')+'<span hidden>Chercher une catégorie</span><input type="search" id="f-tq" placeholder="Chercher parmi '+fmtN(nbTypes())+' catégories…" autocomplete="off"></label><div class="tgrid tpick" id="f-tpick">'+tpickInner(cur,curT,'')+'</div>'+
     '<label class="lbl small">ou dans la liste<select class="in" id="f-type" name="type">'+typeOpts(cur,curT)+'</select></label></div>';
   const del=ui.edit!=='new'?(ui.confirm==='del-'+p.id?'<div class="warn row between wrapx">Supprimer ce produit ? <span class="row"><button type="button" class="btn btn-w btn-s" data-a="cancelConfirm">Non</button><button type="button" class="btn btn-o btn-s" data-a="delProd" data-id="'+p.id+'">Oui, supprimer</button></span></div>':'<button type="button" class="btn btn-w btn-s" data-a="confirm" data-id="del-'+p.id+'">'+ic('trash',16)+'Supprimer ce produit</button>'):'';
-  return '<form class="card stack" data-f="produit"><div class="row between"><h2 style="font-size:17px">'+(ui.edit==='new'?'Ajouter un produit':'Modifier le produit')+'</h2><button type="button" class="btn btn-w btn-s" data-a="cancelEdit">Annuler</button></div>'+(ui.edit==='new'?voixHTML():'')+(window.GBX&&GBX.formProduit?GBX.formProduit(p):'')+
-  '<div class="row" style="gap:10px"><label class="btn btn-w" style="height:92px;width:110px;flex-direction:column;border:2px dashed #A78BFA;background:#F5F0FF;color:#5B21B6;box-shadow:none;font-size:12px">'+ic('camera',26,'#5B21B6',2)+'Photo<input type="file" accept="image/*" data-file="photo" hidden></label><div style="flex:1;max-width:120px">'+tile({photo:photoPreview,categorie:p.categorie,couleur:p.couleur},92,40)+'</div>'+(photoPreview?'<button type="button" class="btn btn-w btn-s" data-a="rmPhoto">Retirer</button>':'')+'</div>'+
-  '<div class="stack" style="gap:6px"><span class="small" style="font-weight:700">Autres photos ('+ui.extras.length+'/4)</span><div class="row wrapx" style="gap:8px">'+ui.extras.map((x,i)=>'<span class="thumb"><img src="'+esc(x.url)+'" alt="Photo '+(i+2)+'"><button type="button" data-a="rmExtra" data-i="'+i+'" aria-label="Retirer cette photo">×</button></span>').join('')+(ui.extras.length<4?'<label class="thumb add" aria-label="Ajouter des photos">'+ic('plus',22,'#5B21B6',2.6)+'<input type="file" accept="image/*" multiple data-file="extra" hidden></label>':'')+'</div></div>'+
-  pick+'<label class="lbl">Nom du produit<input class="in" id="f-nom" name="nom" required maxlength="80" value="'+esc(p.nom)+'" placeholder="Ex. : Robe wax longue"></label>'+
-  '<label class="lbl">Description<textarea class="in" id="f-desc" name="description" rows="4" maxlength="1000" placeholder="Matière, tailles, couleurs, livraison…">'+esc(p.description)+'</textarea></label>'+
-  '<div id="f-interdit" class="danger small" role="alert"'+(prodInterdit(p)&&p.nom?'':' hidden')+'>'+esc(GbInterditMsg(p.nom?prodInterdit(p):null))+'</div>'+
-  '<p class="small muted" style="margin:0">🚫 Interdit sur '+esc(S.settings.nom||'Gbairai Market')+' : médicaments, produits « miracle », amaigrissants, aphrodisiaques, armes, drogue… Ces produits sont refusés automatiquement. <a href="#reglement">Voir le règlement</a></p>'+
-  '<div class="grid2"><label class="lbl">Prix (FCFA)<input class="in" id="f-prix" name="prix" inputmode="numeric" required value="'+esc(p.prix)+'" placeholder="15000"></label><label class="lbl">Quantité en stock<input class="in" id="f-stock" name="stock" type="number" min="0" value="'+esc(p.stock)+'"></label></div>'+
-  '<details class="promo-box"'+(p.prix_barre?' open':'')+'><summary class="row" style="gap:6px">'+ic('bolt',16,'#FF7A1A',2.4)+'Promo ou vente flash</summary><div class="grid2" style="margin-top:10px"><label class="lbl">Ancien prix (barré)<input class="in" id="f-barre" name="prix_barre" inputmode="numeric" value="'+esc(p.prix_barre||'')+'" placeholder="20000"></label><label class="lbl">Fin de la promo (facultatif)<input class="in" id="f-fin" name="promo_fin" type="datetime-local" value="'+pfv+'"></label></div><p class="small muted" style="margin:6px 0 0">Le « Prix » ci-dessus est le prix promo. Avec une date de fin, un compte à rebours s\'affiche et le prix normal revient tout seul.</p></details>'+
-  '<label class="lbl">Tailles (facultatif)<input class="in" id="f-tailles" name="tailles" value="'+esc(p.tailles)+'" placeholder="S, M, L ou 38, 39, 40"></label>'+
-  '<label class="row between" style="font-weight:600">Visible dans la boutique<input type="checkbox" id="f-vis" name="visible"'+(p.visible?' checked':'')+' style="width:22px;height:22px"></label>'+
-  '<button class="btn btn-v btn-block" type="submit">'+ic('check',20,'#fff',2.6)+(ui.edit==='new'?'Publier le produit':'Enregistrer')+'</button>'+del+'</form>';
+  return '<form class="card stack" data-f="produit"><div class="row between"><h2 style="font-size:17px">'+(ui.edit==='new'?'Ajouter un produit':'Modifier le produit')+'</h2><button type="button" class="btn btn-w btn-s" data-a="cancelEdit">Annuler</button></div>'+
+  // Simple d'abord : 1. photo, 2. nom et prix, 3. publier. Le reste est rangé dans « Plus d'options ».
+  '<div class="f-step"><b class="f-num">1</b>La photo</div><div class="row" style="gap:10px"><label class="btn btn-w" style="height:92px;width:110px;flex-direction:column;border:2px dashed #A78BFA;background:#F5F0FF;color:#5B21B6;box-shadow:none;font-size:12px">'+ic('camera',26,'#5B21B6',2)+'Photo<input type="file" accept="image/*" data-file="photo" hidden></label><div style="flex:1;max-width:120px">'+tile({photo:photoPreview,categorie:p.categorie,couleur:p.couleur},92,40)+'</div>'+(photoPreview?'<button type="button" class="btn btn-w btn-s" data-a="rmPhoto">Retirer</button>':'')+'</div>'+
+  '<div class="f-step"><b class="f-num">2</b>Le nom et le prix</div><label class="lbl">Nom du produit<input class="in" id="f-nom" name="nom" required maxlength="80" value="'+esc(p.nom)+'" placeholder="Ex. : Robe wax longue"></label><div id="f-interdit" class="danger small" role="alert"'+(prodInterdit(p)&&p.nom?'':' hidden')+'>'+esc(GbInterditMsg(p.nom?prodInterdit(p):null))+'</div><div class="grid2"><label class="lbl">Prix (FCFA)<input class="in" id="f-prix" name="prix" inputmode="numeric" required value="'+esc(p.prix)+'" placeholder="15000"></label><label class="lbl">Quantité en stock<input class="in" id="f-stock" name="stock" type="number" min="0" value="'+esc(p.stock)+'"></label></div>'+
+  '<details class="f-more" id="f-rayon-box"'+(ui.fOpen&&ui.fOpen.rayon?' open':'')+'><summary>🗂️ Rayon : <b id="f-rayon-lab">'+esc(catName(cur))+'</b> <span class="muted">(changer)</span></summary>'+pick+'</details>'+
+  '<details class="f-more" id="f-plus-box"'+(ui.fOpen&&ui.fOpen.plus?' open':'')+'><summary>➕ Plus d\'options <span class="muted">(autres photos, description, tailles, promo, IA…)</span></summary><div class="stack" style="margin-top:12px"><div class="stack" style="gap:6px"><span class="small" style="font-weight:700">Autres photos ('+ui.extras.length+'/4)</span><div class="row wrapx" style="gap:8px">'+ui.extras.map((x,i)=>'<span class="thumb"><img src="'+esc(x.url)+'" alt="Photo '+(i+2)+'"><button type="button" data-a="rmExtra" data-i="'+i+'" aria-label="Retirer cette photo">×</button></span>').join('')+(ui.extras.length<4?'<label class="thumb add" aria-label="Ajouter des photos">'+ic('plus',22,'#5B21B6',2.6)+'<input type="file" accept="image/*" multiple data-file="extra" hidden></label>':'')+'</div></div><label class="lbl">Description<textarea class="in" id="f-desc" name="description" rows="4" maxlength="1000" placeholder="Matière, tailles, couleurs, livraison…">'+esc(p.description)+'</textarea></label><label class="lbl">Tailles (facultatif)<input class="in" id="f-tailles" name="tailles" value="'+esc(p.tailles)+'" placeholder="S, M, L ou 38, 39, 40"></label><details class="promo-box"'+(p.prix_barre?' open':'')+'><summary class="row" style="gap:6px">'+ic('bolt',16,'#FF7A1A',2.4)+'Promo ou vente flash</summary><div class="grid2" style="margin-top:10px"><label class="lbl">Ancien prix (barré)<input class="in" id="f-barre" name="prix_barre" inputmode="numeric" value="'+esc(p.prix_barre||'')+'" placeholder="20000"></label><label class="lbl">Fin de la promo (facultatif)<input class="in" id="f-fin" name="promo_fin" type="datetime-local" value="'+pfv+'"></label></div><p class="small muted" style="margin:6px 0 0">Le « Prix » ci-dessus est le prix promo. Avec une date de fin, un compte à rebours s\'affiche et le prix normal revient tout seul.</p></details><label class="row between" style="font-weight:600">Visible dans la boutique<input type="checkbox" id="f-vis" name="visible"'+(p.visible?' checked':'')+' style="width:22px;height:22px"></label>'+(ui.edit==='new'?voixHTML():'')+(window.GBX&&GBX.formProduit?GBX.formProduit(p):'')+'</div></details>'+
+  '<div class="f-step"><b class="f-num">3</b>Publier</div><button class="btn btn-v btn-block" type="submit">'+ic('check',20,'#fff',2.6)+(ui.edit==='new'?'Publier le produit':'Enregistrer')+'</button>'+del+'<p class="small muted" style="margin:0">🚫 Interdit sur '+esc(S.settings.nom||'Gbairai Market')+' : médicaments, produits « miracle », amaigrissants, aphrodisiaques, armes, drogue… Ces produits sont refusés automatiquement. <a href="#reglement">Voir le règlement</a></p></form>';
 }
 function vvStock(s){
   const prods=shopProducts(s.id),val=prods.reduce((a,p)=>a+p.prix*Math.max(0,p.stock),0);
@@ -988,8 +963,8 @@ function aAide(){const L=S.aide||[],ed=ui.aEditAide&&ui.aEditAide!=='new'?L.find
   h+=['vendeur','client'].map(p=>{const l=L.filter(a=>a.public===p);return '<div class="sec-title"><h2>'+(p==='vendeur'?'Pour les vendeuses':'Pour les clients')+'</h2><span class="cnt-pill">'+l.length+'</span></div>'+(l.length?'<div class="card" style="padding:4px 14px">'+l.map(a=>'<div class="row between" style="padding:10px 0;border-top:1px solid var(--line);'+(a.actif===false?'opacity:.5':'')+'"><span style="min-width:0"><b>'+esc(a.icone)+' '+esc(a.titre)+'</b><span class="small muted" style="display:block">'+(a.type==='video'?'🎬 Vidéo':(a.etapes||[]).length+' étapes')+(a.actif===false?' · masqué':'')+'</span></span><span class="row" style="gap:6px"><button type="button" class="btn btn-w btn-s" data-a="editAide" data-id="'+a.id+'">Modifier</button><button type="button" class="btn btn-w btn-s" data-a="aideActif" data-id="'+a.id+'" data-v="'+(a.actif===false?'1':'0')+'">'+(a.actif===false?'Afficher':'Masquer')+'</button><button type="button" class="btn btn-r btn-s" data-a="delAide" data-id="'+a.id+'">'+ic('trash',14)+'</button></span></div>').join('')+'</div>':'<div class="card muted" style="max-width:760px">Rien pour l\'instant.</div>');}).join('');
   return h;}
 /* Visite guidée */
-const TOURS={client:[['.stories','📸 Les nouveautés','Touchez un rond pour voir les nouveaux articles des boutiques, comme un statut WhatsApp.'],['#q','🔍 Chercher','Écrivez ce que vous cherchez : robe, iPhone, nom d\'une boutique…'],['.chips','📍 Votre ville','Choisissez votre ville pour voir les boutiques près de vous.'],['.pcard [data-a="add"]','➕ Ajouter au panier','Touchez « + » pour mettre un article dans le panier.'],['.nav a[href="#panier"]','🛍 Commander','Dans le panier, touchez « Commander sur WhatsApp » : le message part tout prêt chez le vendeur.'],['.icon-btn[href="#commandes"]','🚚 Suivre ma commande','Ici, vous voyez où en est votre commande.'],['.aidebar','💡 Besoin d\'aide ?','Tous les guides et vidéos sont ici.']],
-  vendeur:[['.tab[data-id="produits"]','📸 Vos produits','Ajoutez vos articles avec une photo et un prix.'],['a[href^="#boutique-"]','🔗 Votre page','Votre boutique en ligne. Partagez son lien sur vos statuts.'],['.tab[data-id="commandes"]','🛒 Les commandes','Les commandes des clients arrivent ici. Confirmez quand le client a payé.'],['.tab[data-id="caisse"]','💰 La caisse','Vos recettes, vos dépenses et votre relevé du mois.'],['.tab[data-id="equipe"]','👥 Votre équipe','Vos points de vente et vos commerciaux.'],['.helpbtn','💡 Le bouton ?','Il explique chaque écran. Touchez-le si vous êtes perdue.']]};
+const TOURS={client:[['#q','🔍 Chercher','Écrivez ce que vous cherchez : robe, iPhone, nom d\'une boutique…'],['.pcard [data-a="add"]','➕ Ajouter au panier','Touchez « + » pour mettre un article dans le panier.'],['.nav a[href="#panier"]','🛍 Commander','Dans le panier, touchez « Commander sur WhatsApp » : le message part tout prêt chez le vendeur.']],
+  vendeur:[['.nv-sell','📸 Ajouter un produit','Une photo, un nom, un prix : c\'est tout.'],['.nav-v [data-id="commandes"]','🛒 Les commandes','Les commandes des clients arrivent ici. Confirmez quand le client a payé.'],['.nav-v [data-id="menu"]','☰ Tout le reste','Caisse, équipe, promos, réglages : tout est rangé ici.']]};
 let TOUR=null;
 function startTour(kind){const h=kind==='vendeur'?'vendeur':'accueil';if((location.hash||'#accueil').slice(1)!==h&&!(h==='accueil'&&!location.hash)){TOUR={kind,i:-1,pending:true};location.hash=h;setTimeout(()=>{if(TOUR&&TOUR.pending){TOUR.pending=false;tourStep(1);}},700);return;}TOUR={kind,i:-1};tourStep(1);}
 function tourStep(d){if(!TOUR)return;const L=TOURS[TOUR.kind];let el=null;
@@ -1597,8 +1572,7 @@ function render(keep){
   if(h.startsWith('boutique-'))html=vBoutique(decodeURIComponent(h.slice(9)));
   else if(h.startsWith('produit-'))html=vProduit(h.slice(8));
   else if(h.startsWith('rayon-'))html=vRayon(decodeURIComponent(h.slice(6)));
-  else if(h==='rayons')html=vRayons();
-  else if(h==='categories')html=vCategories();
+  else if(h==='rayons'||h==='categories')html=vCategories();
   else if(h==='credits-photos'){if(!window.GB_CREDITS&&!window.gbCredLoading){window.gbCredLoading=1;const sc=document.createElement('script');sc.src='credits-photos.js';sc.onload=()=>render(true);document.head.appendChild(sc);}html=vCredits();}
   else if(h.startsWith('chat-'))html=vChat(decodeURIComponent(h.slice(5)));
   else if(h==='discussions')html=vDiscussions();
@@ -1714,7 +1688,7 @@ const A={
   authMode:t=>{ui.authMode=t.dataset.id;render(true);},
   logout:()=>act(async()=>{await sb.auth.signOut();S.synced=false;S.cnom='';ui.vTab='accueil';ui.adminShop=null;},'Déconnecté'),
   vtab:t=>{ui.tabHelp=false;ui.vTab=t.dataset.id;ui.rel=null;ui.cli=null;ui.edit=null;ui.photo=undefined;ui.extras=undefined;ui.confirm=null;render();},
-  newProd:()=>{const s=myShop();if(s.formule!=='pro'&&shopProducts(s.id).length>=S.settings.limite_gratuit){ui.vTab='produits';render();toast('Limite gratuite atteinte ('+S.settings.limite_gratuit+' produits). Passez Pro.');return;}ui.vTab='produits';ui.edit='new';ui.newColor=Math.floor(Math.random()*6);ui.photo=undefined;ui.extras=undefined;render();},
+  newProd:()=>{const s=myShop();if(s.formule!=='pro'&&shopProducts(s.id).length>=S.settings.limite_gratuit){ui.vTab='produits';render();toast('Limite gratuite atteinte ('+S.settings.limite_gratuit+' produits). Passez Pro.');return;}ui.vTab='produits';ui.edit='new';ui.fOpen={};ui.fRayonMan=false;ui.newColor=Math.floor(Math.random()*6);ui.photo=undefined;ui.extras=undefined;render();},
   intReset:()=>act(()=>q(sb.from('settings').update({interdits:window.GB_INTERDITS0}).eq('id',1)),'Liste d\'origine remise'),
   editProd:t=>{ui.edit=t.dataset.id;ui.photo=undefined;ui.extras=undefined;ui.confirm=null;render();},
   cancelEdit:()=>{ui.edit=null;ui.photo=undefined;ui.extras=undefined;ui.confirm=null;render();},
@@ -1835,7 +1809,7 @@ const A={
   rtype:t=>{ui.type=t.dataset.id||null;render(true);},
   tall:t=>{ui.tall=t.dataset.id;render(true);},
   goType:t=>{ui.type=t.dataset.t||null;const h='#rayon-'+encodeURIComponent(t.dataset.c);if(location.hash===h)render(true);else location.hash=h;},
-  tpick:t=>{const f=document.querySelector('form[data-f="produit"]');if(!f)return;const cid=t.dataset.c,tt=t.dataset.t;
+  tpick:t=>{const f=document.querySelector('form[data-f="produit"]');if(!f)return;const cid=t.dataset.c,tt=t.dataset.t;ui.fRayonMan=true;const lab=document.getElementById('f-rayon-lab');if(lab)lab.textContent=catName(cid);
     const rb=f.querySelector('input[name="categorie"][value="'+cid+'"]');if(rb&&!rb.checked){rb.checked=true;document.querySelectorAll('.rpick .rayon').forEach(l=>l.classList.toggle('on',l.contains(rb)));rb.closest('.rayon').scrollIntoView({block:'nearest',inline:'center'});}
     const ft=document.getElementById('f-type');if(ft){ft.innerHTML=typeOpts(cid,tt);ft.value=tt;}const qi=document.getElementById('f-tq');if(qi)qi.value='';tSync();
     if(navigator.vibrate)try{navigator.vibrate(15);}catch(_){}},
@@ -1873,6 +1847,7 @@ function refreshOrderLinks(){
     const tg=document.querySelector('[data-a="orderTg"][data-shop="'+sid+'"]');if(tg)tg.dataset.text=txt;});}
 document.addEventListener('input',e=>{
   if(e.target.id==='f-tq'){const el=document.getElementById('f-tpick');if(el)el.innerHTML=tpickHTML();return;}
+  if(e.target.id==='f-nom'&&ui.edit==='new'&&!ui.fRayonMan)guessRayon(e.target.value);
   if(['f-nom','f-desc','f-tailles'].includes(e.target.id)){const f=e.target.form,w=document.getElementById('f-interdit');if(f&&w){const x=prodInterdit({nom:f.elements.nom.value,description:f.elements.description.value,tailles:f.elements.tailles.value,type:(f.elements.type||{}).value});w.hidden=!x;w.textContent=GbInterditMsg(x);}return;}
   const ck=e.target.dataset&&e.target.dataset.client;if(ck){client[ck]=e.target.value;lsSet('gbairai-client',client);refreshOrderLinks();return;}
   if(e.target.dataset&&e.target.dataset.i2==='vdNum'){ui.vd=ui.vd||{type:'cni',num:''};ui.vd.num=e.target.value;return;}
@@ -1884,10 +1859,19 @@ document.addEventListener('input',e=>{
   else if(k==='aQ'){const pos=e.target.selectionStart;render(true);const el=document.getElementById('aq');if(el){el.focus();try{el.setSelectionRange(pos,pos);}catch(_){}}}
 });
 let formCache=null;
+// Devine le rayon à partir du nom (ex. « Robe wax » → Mode femme), tant que le vendeur ne l'a pas choisi lui-même
+function guessRayon(nom){const ws=nrm(nom).split(/[^a-z0-9]+/).filter(w=>w.length>2);let hit=null,gen=null;
+  for(const w of ws){const r=tFind(w,1)[0]||tFind(w.replace(/s$/,''),1)[0];if(!r||r.sc<2)continue;
+    if(nrm(r.c.nom).startsWith(w.replace(/s$/,''))){gen=gen||{c:r.c,t:''};continue;} // « chaussures » : le rayon, pas le type
+    hit=r;break;}
+  hit=hit||gen;if(!hit)return;const f=document.querySelector('form[data-f="produit"]'),rb=f&&f.querySelector('input[name="categorie"][value="'+hit.c.id+'"]');if(!rb)return;
+  if(!rb.checked){rb.checked=true;rb.dispatchEvent(new Event('change',{bubbles:true}));}
+  const ft=document.getElementById('f-type');if(ft){ft.innerHTML=typeOpts(hit.c.id,hit.t);ft.value=hit.t;tSync();}}
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('f-more')){ui.fOpen=ui.fOpen||{};ui.fOpen[d.id==='f-rayon-box'?'rayon':'plus']=d.open;}},true);
 function keepForm(){const f=document.querySelector('form[data-f="produit"]');if(!f)return;formCache={};new FormData(f).forEach((v,k)=>formCache[k]=v);formCache.visible=f.querySelector('#f-vis').checked;}
 function restoreForm(){const f=document.querySelector('form[data-f="produit"]');if(!f||!formCache)return;Object.keys(formCache).forEach(k=>{const el=f.elements[k];if(!el)return;if(el.type==='checkbox')el.checked=formCache[k];else el.value=formCache[k];});formCache=null;}
 document.addEventListener('change',async e=>{
-  if(e.target.name==='categorie'&&e.target.type==='radio'&&e.target.closest('form[data-f="produit"]')){const t=document.getElementById('f-type');if(t)t.innerHTML=typeOpts(e.target.value,'');document.querySelectorAll('.rpick .rayon').forEach(l=>l.classList.toggle('on',l.contains(e.target)));const qi=document.getElementById('f-tq');if(qi)qi.value='';tSync();return;}
+  if(e.target.name==='categorie'&&e.target.type==='radio'&&e.target.closest('form[data-f="produit"]')){if(e.isTrusted)ui.fRayonMan=true;const lab=document.getElementById('f-rayon-lab');if(lab)lab.textContent=catName(e.target.value);const t=document.getElementById('f-type');if(t)t.innerHTML=typeOpts(e.target.value,'');document.querySelectorAll('.rpick .rayon').forEach(l=>l.classList.toggle('on',l.contains(e.target)));const qi=document.getElementById('f-tq');if(qi)qi.value='';tSync();return;}
   if(e.target.id==='f-type'){tSync();return;}
   if(e.target.dataset&&e.target.dataset.file==='typephoto'&&e.target.files[0]){const id=e.target.dataset.id,tt=e.target.dataset.t;try{const r=await resizePhoto(e.target.files[0],500);act(async()=>{const url=await uploadPhoto(r.blob);const c=(S.settings.categories||[]).find(k=>k&&k.id===id)||{};await saveCat(id,{tphotos:Object.assign({},c.tphotos||{},{[tt]:url})});},'Photo de la catégorie changée');}catch(err){toast('Impossible de lire cette photo');}return;}
   if(e.target.dataset&&e.target.dataset.file==='catphoto'&&e.target.files[0]){const id=e.target.dataset.id;try{const r=await resizePhoto(e.target.files[0],700);act(async()=>{const url=await uploadPhoto(r.blob);await saveCat(id,{photo:url});},'Photo du rayon changée');}catch(err){toast('Impossible de lire cette photo');}return;}

@@ -86,11 +86,15 @@ function ligneCommande(){const v=niveau(),out=[];if(v.n>=3)out.push('\n'+v.cur[2
 
 /* ---------- raccourcis de Mon compte ---------- */
 function tuilesHTML(){const g=G(),L=actives(),nv=L.reduce((a,s)=>a+g.newCount(s.id),0),bx=baisses().length;
-  const T=[['#fil','📰','Mon fil',nv?nv+' nouveauté'+(nv>1?'s':''):'Les nouveautés de mes boutiques'],['#favoris','💛','Mes envies',bx?bx+' baisse'+(bx>1?'s':'')+' de prix !':g.getFavs().length+' gardée'+(g.getFavs().length>1?'s':'')],
-    ['#cadeaux','🎁','Mes cadeaux',new Date().getDay()===5?'🎡 La roue tourne aujourd\'hui !':'Coins, bons et la roue'],['#gbe','💬','Demande à Gbê','Je trouve pour toi']];
+  const nc=(g.lsGet('gbairai-mes-commandes',[])||[]).length;
+  const T=[['#commandes','🚚','Mes commandes',nc?nc+' commande'+(nc>1?'s':''):'Suivre ma livraison'],['#favoris','💛','Mes envies',bx?bx+' baisse'+(bx>1?'s':'')+' de prix !':g.getFavs().length+' gardée'+(g.getFavs().length>1?'s':'')],
+    ['#cadeaux','🎁','Mes cadeaux',new Date().getDay()===5?'🎡 La roue tourne aujourd\'hui !':'Coins, bons et la roue'],['#fil','📰','Mon fil',nv?nv+' nouveauté'+(nv>1?'s':''):'Les nouveautés de mes boutiques']];
   return '<div class="ec-tiles">'+T.map(t=>'<a href="'+t[0]+'"><i>'+t[1]+'</i><b>'+t[2]+'</b><small'+(/!/.test(t[3])?' class="hot"':'')+'>'+esc(t[3])+'</small></a>').join('')+'</div>';}
 function compteHook(h){const i=h.indexOf('</h1></div>');if(i<0)return h;
-  const b=heroHTML()+liveHTML()+tuilesHTML()+niveauHTML()+expressHTML();return h.slice(0,i+11)+b+h.slice(i+11);}
+  // Simple : en haut la commande en cours et les 4 raccourcis ; le niveau et les badges sont dans « Mes cadeaux » ;
+  // « Commande en 1 geste » passe juste avant les réglages, en bas.
+  const b=(G().S.user?heroHTML():'')+liveHTML()+tuilesHTML();h=h.slice(0,i+11)+b+h.slice(i+11);
+  const k=h.indexOf('<div class="moi-fin">');return k<0?h+expressHTML():h.slice(0,k)+expressHTML()+h.slice(k);}
 
 /* ---------- 5. Le fil de mes boutiques ---------- */
 function post(p){const g=G(),s=g.shopById(p.shop_id),fav=g.getFavs().includes(p.id),neuf=Date.now()-new Date(p.created_at)<3*864e5;
@@ -118,6 +122,7 @@ function vCadeaux(){const g=G();chargerCoins();const c=E.coins,vend=new Date().g
   const bons=((c&&c.bons)||g.lsGet('gbairai-bons',[])||[]).filter(b=>new Date(b.expire)>Date.now());
   const L=actives(),ids=new Set(L.map(s=>s.id)),promos=(g.S.products||[]).filter(p=>okProd(p)&&p.stock>0&&g.promoOn(p)&&(!L.length||ids.has(p.shop_id))).slice(0,6);
   let h='<div class="wrap narrow"><div class="row">'+g.back('#compte')+'<h1 style="font-size:20px">Mes cadeaux 🎁</h1></div>';
+  h+=niveauHTML();
   h+='<a class="ec-coins" href="#coins"><div><small>MES COINS</small><b>🪙 '+(g.S.user?(c?fmt(c.solde):'…'):'0')+'</b><span>'+(g.S.user?'= '+(c?fmt(c.solde):'…')+' F de remise chez les boutiques qui acceptent':'Crée ton compte gratuit pour gagner des Coins à chaque achat')+'</span></div><em>›</em></a>';
   h+=bons.map(b=>{const s=g.shopById(b.shop_id);return '<div class="ec-bon"><b>-'+fmt(b.montant)+' F</b><div><span>'+esc(s?s.nom:'Boutique')+'</span><small>Code '+esc(b.code)+' · jusqu\'au '+new Date(b.expire).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+'</small></div></div>';}).join('');
   h+=promos.map(p=>{const s=g.shopById(p.shop_id),pc=Math.round((1-p.prix/p.prix_barre)*100);return '<a class="ec-bon promo" href="#produit-'+esc(p.id)+'"><b>-'+pc+' %</b><div><span>'+esc(p.nom)+'</span><small>'+esc(s.nom)+' · '+g.F(g.prix(p))+'</small></div></a>';}).join('');
