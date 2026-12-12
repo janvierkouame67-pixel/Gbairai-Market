@@ -112,11 +112,11 @@ function vFil(){const g=G(),L=actives(),ids=new Set(L.map(s=>s.id));
   return h+(P.length?P.map(post).join(''):'<div class="card muted">Tes boutiques n\'ont pas encore publié d\'articles.</div>')+'</div>';}
 
 /* ---------- 6. Mes cadeaux et la roue du vendredi ---------- */
-const SEG=[[10,'#F77F00','#fff'],[20,'#FFB800','#2A1608'],[30,'#009E60','#fff'],[50,'#FFF4E3','#2A1608'],[100,'#C8441C','#fff'],[200,'#2A1608','#FFB800']];
+const SEG=[[10,'#B8902F','#fff'],[20,'#E9D9A6','#0E3B30'],[30,'#0E7A55','#fff'],[50,'#F7F4EC','#0E3B30'],[100,'#8C6A2B','#fff'],[200,'#0E3B30','#E9D9A6']];
 function roueSVG(){const R=100,pt=a=>[R+R*Math.sin(a*Math.PI/180),R-R*Math.cos(a*Math.PI/180)];
   return '<svg viewBox="0 0 200 200">'+SEG.map((s,i)=>{const a=pt(i*60),b=pt(i*60+60),m=i*60+30,tx=R+62*Math.sin(m*Math.PI/180),ty=R-62*Math.cos(m*Math.PI/180);
-    return '<path d="M100 100L'+a[0].toFixed(1)+' '+a[1].toFixed(1)+'A100 100 0 0 1 '+b[0].toFixed(1)+' '+b[1].toFixed(1)+'Z" fill="'+s[1]+'" stroke="#2A1608" stroke-width="3"/><text x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" fill="'+s[2]+'" font-size="20" font-weight="800" text-anchor="middle" dominant-baseline="middle" transform="rotate('+m+' '+tx.toFixed(1)+' '+ty.toFixed(1)+')">'+s[0]+'</text>';}).join('')+
-    '<circle cx="100" cy="100" r="18" fill="#FFB800" stroke="#2A1608" stroke-width="4"/></svg>';}
+    return '<path d="M100 100L'+a[0].toFixed(1)+' '+a[1].toFixed(1)+'A100 100 0 0 1 '+b[0].toFixed(1)+' '+b[1].toFixed(1)+'Z" fill="'+s[1]+'" stroke="#0E3B30" stroke-width="3"/><text x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" fill="'+s[2]+'" font-size="20" font-weight="800" text-anchor="middle" dominant-baseline="middle" transform="rotate('+m+' '+tx.toFixed(1)+' '+ty.toFixed(1)+')">'+s[0]+'</text>';}).join('')+
+    '<circle cx="100" cy="100" r="18" fill="#E9D9A6" stroke="#0E3B30" stroke-width="4"/></svg>';}
 function chargerCoins(){const g=G();if(!g.S.user||E.coins!==undefined)return;E.coins=null;g.sb.rpc('mes_coins').then(r=>{E.coins=r.data||{solde:0,bons:[]};g.render(true);},()=>{E.coins={solde:0,bons:[]};});}
 function vCadeaux(){const g=G();chargerCoins();const c=E.coins,vend=new Date().getDay()===5,j=(5-new Date().getDay()+7)%7;
   const bons=((c&&c.bons)||g.lsGet('gbairai-bons',[])||[]).filter(b=>new Date(b.expire)>Date.now());

@@ -14,16 +14,16 @@ const LSset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
 function nuit(){const h=new Date().getHours();return h>=22||h<6;}
 function gbe(size,mood){
   mood=mood||(nuit()?'dort':'joie');
-  const eyes={joie:'<path d="M38 52q6-7 12 0M62 52q6-7 12 0" stroke="#2A1608" stroke-width="5" fill="none" stroke-linecap="round"/>',
-    clin:'<circle cx="44" cy="52" r="5" fill="#2A1608"/><path d="M62 52q6-7 12 0" stroke="#2A1608" stroke-width="5" fill="none" stroke-linecap="round"/>',
-    dort:'<path d="M38 52q6 5 12 0M62 52q6 5 12 0" stroke="#2A1608" stroke-width="5" fill="none" stroke-linecap="round"/>'}[mood];
-  const mouth=mood==='dort'?'<ellipse cx="56" cy="68" rx="5" ry="4" fill="#2A1608"/>':'<path d="M44 66q12 12 24 0" stroke="#2A1608" stroke-width="5" fill="#C8441C" stroke-linejoin="round"/>';
-  const zz=mood==='dort'?'<text x="84" y="26" font-family="sans-serif" font-weight="800" font-size="18" fill="#2A1608">z</text><text x="96" y="12" font-family="sans-serif" font-weight="800" font-size="13" fill="#2A1608">z</text>':'';
+  const eyes={joie:'<path d="M38 52q6-7 12 0M62 52q6-7 12 0" stroke="#0E3B30" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    clin:'<circle cx="44" cy="52" r="5" fill="#0E3B30"/><path d="M62 52q6-7 12 0" stroke="#0E3B30" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    dort:'<path d="M38 52q6 5 12 0M62 52q6 5 12 0" stroke="#0E3B30" stroke-width="5" fill="none" stroke-linecap="round"/>'}[mood];
+  const mouth=mood==='dort'?'<ellipse cx="56" cy="68" rx="5" ry="4" fill="#0E3B30"/>':'<path d="M44 66q12 12 24 0" stroke="#0E3B30" stroke-width="5" fill="#8C6A2B" stroke-linejoin="round"/>';
+  const zz=mood==='dort'?'<text x="84" y="26" font-family="sans-serif" font-weight="800" font-size="18" fill="#0E3B30">z</text><text x="96" y="12" font-family="sans-serif" font-weight="800" font-size="13" fill="#0E3B30">z</text>':'';
   return '<svg class="gbe-svg" width="'+size+'" height="'+size+'" viewBox="0 0 112 112" aria-hidden="true">'+
-    '<path d="M40 30v-6a16 16 0 0 1 32 0v6" stroke="#2A1608" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M40 30v-6a16 16 0 0 1 32 0v6" stroke="#FFF4E3" stroke-width="5" fill="none" stroke-linecap="round"/>'+
-    '<path d="M24 30h64a6 6 0 0 1 6 6l-3 48a9 9 0 0 1-9 8H62l-16 12a2 2 0 0 1-3-2l2-10h-15a9 9 0 0 1-9-8l-3-48a6 6 0 0 1 6-6z" fill="#2A1608" transform="translate(4 4)"/>'+
-    '<path d="M24 30h64a6 6 0 0 1 6 6l-3 48a9 9 0 0 1-9 8H62l-16 12a2 2 0 0 1-3-2l2-10h-15a9 9 0 0 1-9-8l-3-48a6 6 0 0 1 6-6z" fill="#FFB800" stroke="#2A1608" stroke-width="4" stroke-linejoin="round"/>'+
-    '<circle cx="34" cy="62" r="5" fill="#F77F00" opacity=".7"/><circle cx="78" cy="62" r="5" fill="#F77F00" opacity=".7"/>'+eyes+mouth+zz+'</svg>';
+    '<path d="M40 30v-6a16 16 0 0 1 32 0v6" stroke="#0E3B30" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M40 30v-6a16 16 0 0 1 32 0v6" stroke="#F7F4EC" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+    '<path d="M24 30h64a6 6 0 0 1 6 6l-3 48a9 9 0 0 1-9 8H62l-16 12a2 2 0 0 1-3-2l2-10h-15a9 9 0 0 1-9-8l-3-48a6 6 0 0 1 6-6z" fill="#0E3B30" transform="translate(4 4)"/>'+
+    '<path d="M24 30h64a6 6 0 0 1 6 6l-3 48a9 9 0 0 1-9 8H62l-16 12a2 2 0 0 1-3-2l2-10h-15a9 9 0 0 1-9-8l-3-48a6 6 0 0 1 6-6z" fill="#E9D9A6" stroke="#0E3B30" stroke-width="4" stroke-linejoin="round"/>'+
+    '<circle cx="34" cy="62" r="5" fill="#B8902F" opacity=".7"/><circle cx="78" cy="62" r="5" fill="#B8902F" opacity=".7"/>'+eyes+mouth+zz+'</svg>';
 }
 const PHRASES=['Ça c\'est doux ! 🎉','Bon choix ! 😍','Y\'a pas drap ! 💯','On est ensemble ! 🙌🏾','Ça va briller ! ✨'];
 let popT=null;
@@ -79,7 +79,7 @@ function reagir(t){
 /* ---------- 3. Le merci du vendeur ---------- */
 let attente=null;
 function merciDefaut(s,prenom){return 'Ta commande est bien arrivée chez '+s.nom+'. Je te réponds sur WhatsApp très vite'+(prenom?', '+prenom:'')+' !';}
-function confettis(){let h='';const C=['#F77F00','#fff','#009E60','#FFB800'];for(let i=0;i<28;i++)h+='<i style="left:'+((i*37)%100)+'%;background:'+C[i%4]+';animation-delay:'+((i%7)*.12)+'s;animation-duration:'+(1.8+(i%5)*.25)+'s"></i>';return h;}
+function confettis(){let h='';const C=['#B8902F','#fff','#0E7A55','#E9D9A6'];for(let i=0;i<28;i++)h+='<i style="left:'+((i*37)%100)+'%;background:'+C[i%4]+';animation-delay:'+((i%7)*.12)+'s;animation-duration:'+(1.8+(i%5)*.25)+'s"></i>';return h;}
 function montrerMerci(){
   const a=attente;attente=null;if(!a)return;const g=G(),s=g.shopById(a.shop);if(!s)return;
   const cl=g.getClient?g.getClient():{},prenom=String(cl.nom||'').trim().split(/\s+/)[0]||'';

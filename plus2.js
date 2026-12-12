@@ -70,11 +70,11 @@ async function detourer(img){
 const FONDS=[['blanc','Blanc'],['orange','Orange'],['wax','Wax'],['nuit','Nuit']];
 function peindreFond(x,w,h,f){
   if(f==='blanc'){const g=x.createRadialGradient(w/2,h*.45,w*.1,w/2,h/2,w*.75);g.addColorStop(0,'#FFFFFF');g.addColorStop(1,'#F1EEF7');x.fillStyle=g;x.fillRect(0,0,w,h);}
-  else if(f==='orange'){const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#FFD9B0');g.addColorStop(1,'#FF9A4D');x.fillStyle=g;x.fillRect(0,0,w,h);}
-  else if(f==='nuit'){const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#3B1A78');g.addColorStop(1,'#140A2B');x.fillStyle=g;x.fillRect(0,0,w,h);
+  else if(f==='orange'){const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#F1E6C2');g.addColorStop(1,'#C9A85A');x.fillStyle=g;x.fillRect(0,0,w,h);}
+  else if(f==='nuit'){const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#3B1A78');g.addColorStop(1,'#06130F');x.fillStyle=g;x.fillRect(0,0,w,h);
     x.fillStyle='rgba(255,255,255,.06)';for(let i=0;i<5;i++){x.beginPath();x.arc(w*(.1+i*.22),h*(.15+(i%2)*.7),w*.12,0,7);x.fill();}}
   else{ // wax : motif géométrique en losanges et cercles
-    x.fillStyle='#1E3A8A';x.fillRect(0,0,w,h);const s=w/6,C=['#F59E0B','#DC2626','#FBBF24','#0E7A5F'];
+    x.fillStyle='#1E3A8A';x.fillRect(0,0,w,h);const s=w/6,C=['#C9A227','#DC2626','#FBBF24','#0E7A55'];
     for(let i=-1;i<7;i++)for(let j=-1;j<7;j++){const cx=i*s+(j%2?s/2:0),cy=j*s;x.fillStyle=C[(i+j+8)%4];x.beginPath();x.moveTo(cx,cy-s/2);x.lineTo(cx+s/2,cy);x.lineTo(cx,cy+s/2);x.lineTo(cx-s/2,cy);x.closePath();x.fill();
       x.fillStyle='#1E3A8A';x.beginPath();x.arc(cx,cy,s*.2,0,7);x.fill();x.fillStyle='#FFF7E6';x.beginPath();x.arc(cx,cy,s*.09,0,7);x.fill();}
     x.fillStyle='rgba(20,10,43,.18)';x.fillRect(0,0,w,h);}
@@ -92,8 +92,8 @@ function studioRendu(st){
     x.save();x.beginPath();x.roundRect?x.roundRect(px,py,w,h,36):x.rect(px,py,w,h);x.clip();if(st.lumiere)x.filter='brightness(1.08) contrast(1.08) saturate(1.12)';x.drawImage(im,px,py,w,h);x.restore();
   }
   if(st.logo&&st.nom){x.font='700 30px Sora, Inter, Arial, sans-serif';const t='🛍 '+st.nom,tw=x.measureText(t).width+40;
-    x.fillStyle=sombre?'rgba(255,255,255,.9)':'rgba(27,16,51,.82)';x.beginPath();x.roundRect?x.roundRect(W-tw-30,W-78,tw,50,25):x.rect(W-tw-30,W-78,tw,50);x.fill();
-    x.fillStyle=sombre?'#1B1033':'#fff';x.textBaseline='middle';x.fillText(t,W-tw-10,W-53);}
+    x.fillStyle=sombre?'rgba(255,255,255,.9)':'rgba(14,59,48,.82)';x.beginPath();x.roundRect?x.roundRect(W-tw-30,W-78,tw,50,25):x.rect(W-tw-30,W-78,tw,50);x.fill();
+    x.fillStyle=sombre?'#10251F':'#fff';x.textBaseline='middle';x.fillText(t,W-tw-10,W-53);}
   return c;
 }
 async function studioOuvrir(){
@@ -111,7 +111,7 @@ function studioDessin(){
   const st=Y.st;if(!st)return;
   const msg=st.etat==='load'?'✨ Je détoure votre article… (la 1re fois, quelques secondes)':st.etat==='err'?'Photo illisible : essayez une autre photo.':st.etat==='sans'?'Le fond n\'a pas pu être enlevé (photo floue ou objet au bord). La photo est quand même embellie.':'✔ Fond enlevé';
   const box=modal('<div class="row between"><b style="font-size:17px">🪄 Studio photo</b><button type="button" class="linkbtn" data-a="closeModal">Fermer</button></div>'+
-    '<div class="grid2 py-ba"><div><span class="small muted">Avant</span><div class="py-ba-img" id="py-avant"></div></div><div><span class="small" style="color:#7C3AED;font-weight:700">Après ✨</span><div class="py-ba-img" id="py-apres"></div></div></div>'+
+    '<div class="grid2 py-ba"><div><span class="small muted">Avant</span><div class="py-ba-img" id="py-avant"></div></div><div><span class="small" style="color:#1F6B55;font-weight:700">Après ✨</span><div class="py-ba-img" id="py-apres"></div></div></div>'+
     '<span class="small muted" data-py-msg>'+esc(msg)+'</span>'+
     '<div class="stack" style="gap:6px"><b class="small">Choisir le fond</b><div class="row" style="gap:10px">'+FONDS.map(f=>'<button type="button" class="py-fond py-f-'+f[0]+(st.fond===f[0]?' on':'')+'" data-a="pyFond" data-id="'+f[0]+'" aria-label="Fond '+f[1]+'"></button>').join('')+'</div><span class="small muted">'+FONDS.map(f=>f[1]).join(' · ')+'</span></div>'+
     '<div class="py-opts">'+[['lumiere','Lumière corrigée'],['ombre','Ombre douce'],['logo','Nom de la boutique']].map(o=>'<label class="row between"><span>'+o[1]+'</span><input type="checkbox" data-py-opt="'+o[0]+'"'+(st[o[0]]?' checked':'')+'></label>').join('')+'</div>'+
@@ -159,7 +159,7 @@ async function videoImages(p){
 // Dessine l'image t (en secondes) de la vidéo
 function videoFrame(x,t,o){
   const W=720,H=1280,T=15,imgs=o.imgs,p=o.p,s=o.s,beat=(t*2)%1;
-  x.fillStyle='#140A2B';x.fillRect(0,0,W,H);
+  x.fillStyle='#06130F';x.fillRect(0,0,W,H);
   const fin=T-3.2;
   if(imgs.length){
     const n=imgs.length,dur=fin/n,i=Math.min(n-1,Math.floor(Math.min(t,fin-.01)/dur)),lt=(Math.min(t,fin)-i*dur)/dur;
@@ -190,12 +190,12 @@ function videoFrame(x,t,o){
   }
   // fin : carte de la boutique
   if(t>=fin){
-    const a=Math.min(1,(t-fin)/.5);x.globalAlpha=a;const g2=x.createLinearGradient(0,0,W,H);g2.addColorStop(0,'#5B21B6');g2.addColorStop(1,'#FF7A1A');x.fillStyle=g2;x.fillRect(0,0,W,H);
+    const a=Math.min(1,(t-fin)/.5);x.globalAlpha=a;const g2=x.createLinearGradient(0,0,W,H);g2.addColorStop(0,'#0E3B30');g2.addColorStop(1,'#B8902F');x.fillStyle=g2;x.fillRect(0,0,W,H);
     x.textAlign='center';x.fillStyle='#fff';x.font='800 70px Sora, Inter, Arial, sans-serif';x.fillText(s.nom.length>18?s.nom.slice(0,17)+'…':s.nom,W/2,H*.38);
     x.font='600 40px Inter, Arial, sans-serif';x.fillText('📍 '+(s.quartier?s.quartier+', ':'')+(s.ville||''),W/2,H*.38+80);
     x.font='800 56px Sora, Inter, Arial, sans-serif';x.fillText(fmt(G().prix(p))+' FCFA',W/2,H*.55);
     x.fillStyle='#fff';x.beginPath();x.roundRect?x.roundRect(W/2-300,H*.66,600,96,48):x.rect(W/2-300,H*.66,600,96);x.fill();
-    x.fillStyle='#5B21B6';x.font='800 38px Sora, Inter, Arial, sans-serif';x.fillText('Commandez sur Gbairai Market',W/2,H*.66+50);
+    x.fillStyle='#0E3B30';x.font='800 38px Sora, Inter, Arial, sans-serif';x.fillText('Commandez sur Gbairai Market',W/2,H*.66+50);
     x.fillStyle='#fff';x.font='600 30px Inter, Arial, sans-serif';x.fillText(location.host+'/b/'+s.slug,W/2,H*.66+150);x.globalAlpha=1;
   }
 }
@@ -273,7 +273,7 @@ function vAssistant(slug){
     '<div class="row" style="gap:10px">'+g.avatar(s,44)+'<div><b>🤖 Assistant de '+esc(s.nom)+'</b><div class="small muted">Répond à la place du vendeur, même la nuit. Le vendeur confirme ensuite.</div></div></div>'+
     '<div class="py-chat" id="py-chat">'+
     '<div class="py-msg ia">Bonjour 👋 Je suis l\'assistant de <b>'+esc(s.nom)+'</b>. Posez-moi vos questions sur les articles, les tailles, les prix ou la livraison.</div>'+
-    C.map(m=>'<div class="py-msg '+(m.r==='client'?'moi':'ia')+'">'+esc(m.t).replace(/\n/g,'<br>')+'</div>'+(m.p&&m.p.length?'<div class="py-prods">'+m.p.map(id=>{const p=g.prodById(id);return p&&p.visible?'<div class="py-prod"><a href="#produit-'+p.id+'" style="width:52px;flex:none">'+g.tile(p,52,22)+'</a><a href="#produit-'+p.id+'" class="grow" style="min-width:0;text-decoration:none;color:inherit"><b class="ell" style="display:block">'+esc(p.nom)+'</b><span class="small" style="color:#C2410C;font-weight:800">'+fmt(g.prix(p))+' F</span></a>'+(p.stock>0?'<button type="button" class="btn btn-o btn-s" data-a="pxPrends" data-id="'+p.id+'" aria-label="Ajouter au panier">+</button>':'')+'</div>':'';}).join('')+'</div>':'')).join('')+
+    C.map(m=>'<div class="py-msg '+(m.r==='client'?'moi':'ia')+'">'+esc(m.t).replace(/\n/g,'<br>')+'</div>'+(m.p&&m.p.length?'<div class="py-prods">'+m.p.map(id=>{const p=g.prodById(id);return p&&p.visible?'<div class="py-prod"><a href="#produit-'+p.id+'" style="width:52px;flex:none">'+g.tile(p,52,22)+'</a><a href="#produit-'+p.id+'" class="grow" style="min-width:0;text-decoration:none;color:inherit"><b class="ell" style="display:block">'+esc(p.nom)+'</b><span class="small" style="color:#8C6A2B;font-weight:800">'+fmt(g.prix(p))+' F</span></a>'+(p.stock>0?'<button type="button" class="btn btn-o btn-s" data-a="pxPrends" data-id="'+p.id+'" aria-label="Ajouter au panier">+</button>':'')+'</div>':'';}).join('')+'</div>':'')).join('')+
     (Y.chatBusy===s.id?'<div class="py-msg ia py-typing"><i></i><i></i><i></i></div>':'')+'</div>'+
     (C.length?'':'<div class="row wrapx" style="gap:6px">'+sugg.map(q=>'<button type="button" class="chip" data-a="pyAsk" data-q="'+esc(q)+'" data-id="'+s.id+'">'+esc(q)+'</button>').join('')+'</div>')+
     '<form class="row py-chatin" data-f="pyAsk" data-id="'+s.id+'"><input class="in" name="q" maxlength="400" autocomplete="off" placeholder="Votre question…" required><button class="btn btn-v" type="submit"'+(Y.chatBusy?' disabled':'')+'>Envoyer</button></form>'+
@@ -319,7 +319,7 @@ async function essaiOuvrir(pid){
   const s=g.shopById(p.shop_id),autres=g.shopProducts(s.id).filter(x=>x.visible&&x.photo&&genreEssai(x)).slice(0,8);if(!autres.find(x=>x.id===p.id))autres.unshift(p);
   T_.pid=p.id;T_.autres=autres.map(x=>x.id);T_.k=1;T_.dx=0;T_.dy=0;T_.cut={};
   modal('<div class="py-try"><video id="py-tv" playsinline muted autoplay></video><canvas id="py-tc"></canvas><span class="py-tlabel">📷 Caméra avant · en direct</span><button type="button" class="py-tclose" data-a="pyTryStop" aria-label="Fermer">✕</button><span class="py-thint" data-py-msg>Ouverture de la caméra…</span></div>'+
-    '<div class="stack py-tbar" style="gap:8px"><div class="row between"><b id="py-tnom" class="ell"></b><b id="py-tprix" style="color:#C2410C"></b></div>'+
+    '<div class="stack py-tbar" style="gap:8px"><div class="row between"><b id="py-tnom" class="ell"></b><b id="py-tprix" style="color:#8C6A2B"></b></div>'+
     '<div class="py-tpick">'+autres.map(x=>'<button type="button" data-a="pyTryPick" data-id="'+x.id+'" class="'+(x.id===p.id?'on':'')+'">'+g.tile(x,54,24)+'</button>').join('')+'</div>'+
     '<label class="row small" style="gap:8px">Taille<input type="range" min="0.5" max="2" step="0.05" value="1" id="py-tk" style="flex:1"></label>'+
     '<div class="grid2"><button type="button" class="btn btn-v" data-a="pyTryShot">📸 Photo</button><button type="button" class="btn btn-o" data-a="pyTryCart">Ajouter au panier</button></div></div>','py-dark py-full');
@@ -413,8 +413,8 @@ function vCagnotte(id){
   h+='<section class="card stack py-cag"><b style="font-size:19px">'+esc(titre)+'</b>'+(p?'<a href="#produit-'+p.id+'" class="py-cagimg">'+g.tile(p,320,120)+'</a>':'')+
     '<span class="badge b-violet" style="align-self:flex-start">🎂 '+esc(c.occasion||'Cadeau')+(c.date_evt?' · '+esc(jourFr(c.date_evt)):'')+'</span>'+
     '<div class="row between"><b>'+esc(p?p.nom:'Article')+'</b><b>'+fmt(c.objectif)+' F</b></div>'+
-    '<div class="mg-bar"><i style="width:'+pc+'%;background:linear-gradient(90deg,#10B981,#0E7A5F)"></i></div>'+
-    '<div class="row between small" style="font-weight:700"><span style="color:#0E7A5F">'+fmt(tot)+' F</span><span>'+(ok?'🎉 Objectif atteint !':'reste '+fmt(c.objectif-tot)+' F')+'</span></div>'+
+    '<div class="mg-bar"><i style="width:'+pc+'%;background:linear-gradient(90deg,#10B981,#0E7A55)"></i></div>'+
+    '<div class="row between small" style="font-weight:700"><span style="color:#0E7A55">'+fmt(tot)+' F</span><span>'+(ok?'🎉 Objectif atteint !':'reste '+fmt(c.objectif-tot)+' F')+'</span></div>'+
     (c.statut!=='ouverte'?'<div class="note">'+(c.statut==='commandee'?'✔ Le cadeau a été commandé. Merci à tous !':'Cette cagnotte a été annulée.')+'</div>':'')+'</section>';
   h+='<div class="card stack" style="gap:2px">'+(parts.length?parts.map(x=>'<div class="row between py-part"><span>'+(x.nom==='Anonyme'?'🙈 ':'🙂 ')+esc(x.nom||'Un ami')+'</span><b>'+fmt(x.montant)+' F</b></div>').join(''):'<span class="muted small">Personne n\'a encore participé. Soyez le premier !</span>')+'</div>';
   if(c.statut==='ouverte'){
@@ -428,7 +428,7 @@ function vCagnotte(id){
   }
   if(cle){const O=Y.cgOrg[id]||[];
     h+='<section class="card stack"><b>👑 Vous organisez cette cagnotte</b><span class="small muted">Vous seul voyez les numéros. Relancez ceux qui n\'ont pas encore envoyé leur part.</span>'+
-      O.map(x=>'<div class="row between small py-part"><span>'+esc(x.nom||'Ami')+(x.anonyme?' (anonyme)':'')+' · '+fmt(x.montant)+' F</span><a target="_blank" rel="noopener" style="font-weight:700;color:#0E7A5F" href="https://wa.me/'+g.waNum(x.tel)+'?text='+encodeURIComponent('Coucou '+(x.nom||'')+' 🙂 merci pour la cagnotte de '+c.pour+' ! Tu peux m\'envoyer tes '+fmt(x.montant)+' F par Mobile Money au '+c.org_tel+' ?')+'">Relancer</a></div>').join('')+
+      O.map(x=>'<div class="row between small py-part"><span>'+esc(x.nom||'Ami')+(x.anonyme?' (anonyme)':'')+' · '+fmt(x.montant)+' F</span><a target="_blank" rel="noopener" style="font-weight:700;color:#0E7A55" href="https://wa.me/'+g.waNum(x.tel)+'?text='+encodeURIComponent('Coucou '+(x.nom||'')+' 🙂 merci pour la cagnotte de '+c.pour+' ! Tu peux m\'envoyer tes '+fmt(x.montant)+' F par Mobile Money au '+c.org_tel+' ?')+'">Relancer</a></div>').join('')+
       (c.statut==='ouverte'&&s?'<a class="btn '+(ok?'btn-o':'btn-w')+' btn-block" target="_blank" rel="noopener" href="https://wa.me/'+g.waNum(s.whatsapp)+'?text='+encodeURIComponent('Bonjour '+s.nom+', je veux commander « '+(p?p.nom:'')+' » ('+fmt(c.objectif)+' F) en cadeau pour '+c.pour+'. Nous avons fait une cagnotte entre amis : '+lien)+'">'+(ok?'🎉 Commander le cadeau':'Commander quand même')+'</a><div class="grid2"><button type="button" class="btn btn-w btn-s" data-a="pyCagSt" data-id="'+id+'" data-v="commandee">✔ Marquer commandée</button><button type="button" class="btn btn-w btn-s" data-a="pyCagSt" data-id="'+id+'" data-v="annulee">Annuler</button></div>':'')+'</section>';}
   return h+'</div>';
 }
@@ -478,7 +478,7 @@ function vCoins(){
   const S_=g.S.shops.filter(s=>shopOk(s)&&s.coins_ok);
   h+='<form class="card stack" data-f="pyCoinsBon" style="gap:8px"><b>Utiliser mes Coins</b>'+(S_.length?'<select class="in" name="sid" required><option value="">Choisir la boutique…</option>'+S_.map(s=>'<option value="'+s.id+'">'+esc(s.nom)+'</option>').join('')+'</select><label class="lbl">Combien de Coins ?<input class="in" name="m" type="number" min="100" step="50" max="'+Math.max(100,c.solde)+'" value="'+Math.min(c.solde,1000)+'" required></label><button class="btn btn-o btn-block" type="submit"'+(c.solde<100?' disabled':'')+'>Créer mon bon de réduction</button>'+(c.solde<100?'<span class="small muted">Il faut au moins 100 Coins.</span>':''):'<span class="small muted">Aucune boutique n\'accepte encore les Coins. Bientôt !</span>')+'</form>';
   h+=regles;
-  const H_=c.historique||[];if(H_.length)h+='<section class="card stack" style="gap:2px"><b>Historique</b>'+H_.map(x=>'<div class="row between small py-part"><span>'+esc(x.libelle)+' · '+dCourt(x.le)+'</span><b style="color:'+(x.coins<0?'#C2410C':'#0E7A5F')+'">'+(x.coins>0?'+':'')+fmt(x.coins)+' 🪙</b></div>').join('')+'</section>';
+  const H_=c.historique||[];if(H_.length)h+='<section class="card stack" style="gap:2px"><b>Historique</b>'+H_.map(x=>'<div class="row between small py-part"><span>'+esc(x.libelle)+' · '+dCourt(x.le)+'</span><b style="color:'+(x.coins<0?'#8C6A2B':'#0E7A55')+'">'+(x.coins>0?'+':'')+fmt(x.coins)+' 🪙</b></div>').join('')+'</section>';
   return h+'</div>';
 }
 
@@ -609,12 +609,12 @@ function previsions(s){
 }
 function stockCarte(s){
   const g=G(),R=previsions(s),mx=Math.max(1,...R.sem),ia_=LS('gbairai-stockia-'+s.id,null);
-  const bars='<svg viewBox="0 0 220 92" class="py-bars" role="img" aria-label="Ventes des 4 dernières semaines">'+R.sem.map((v,i)=>{const h=Math.max(3,v/mx*52),x=14+i*52;return '<rect x="'+x+'" y="'+(70-h)+'" width="34" height="'+h+'" rx="6" fill="'+(i===3?'#FF7A1A':'#8B5CF6')+'"/><text x="'+(x+17)+'" y="'+(66-h)+'" text-anchor="middle" font-size="10" font-weight="700" fill="#1B1033">'+v+'</text><text x="'+(x+17)+'" y="86" text-anchor="middle" font-size="10" fill="#6B5B8C">S'+(i+1)+'</text>';}).join('')+'</svg>';
+  const bars='<svg viewBox="0 0 220 92" class="py-bars" role="img" aria-label="Ventes des 4 dernières semaines">'+R.sem.map((v,i)=>{const h=Math.max(3,v/mx*52),x=14+i*52;return '<rect x="'+x+'" y="'+(70-h)+'" width="34" height="'+h+'" rx="6" fill="'+(i===3?'#B8902F':'#1F6B55')+'"/><text x="'+(x+17)+'" y="'+(66-h)+'" text-anchor="middle" font-size="10" font-weight="700" fill="#10251F">'+v+'</text><text x="'+(x+17)+'" y="86" text-anchor="middle" font-size="10" fill="#5E6B63">S'+(i+1)+'</text>';}).join('')+'</svg>';
   const ligne=(x,etat,col)=>'<div class="row between small py-part"><span class="ell">'+esc(x.p.nom)+'</span><b style="color:'+col+';white-space:nowrap">'+etat+'</b></div>';
   let h='<section class="card stack"><div class="row between"><b style="font-size:16px">🔮 Prévisions de stock</b><span class="small muted">4 dernières semaines</span></div>'+bars+
     '<span class="small muted">Articles vendus par semaine'+(R.tend>1.15?' · 📈 les ventes montent':R.tend<.85?' · 📉 les ventes baissent':'')+'</span>';
   if(R.urg.length){const u=R.urg[0];h+='<div class="py-alert"><b>'+esc(u.p.nom)+'</b><span>⚠ '+(u.jours<=0?'Rupture imminente':'Plus de stock dans '+u.jours+' jour'+(u.jours>1?'s':''))+'</span><span class="small">✨ Rachetez <b>'+Math.max(1,u.rachat)+'</b> pièces pour tenir un mois.</span></div>';}
-  h+=R.urg.slice(1,6).map(x=>ligne(x,x.jours<=0?'rupture':x.jours+' jours','#C2410C')).join('')+R.ok.slice(0,3).map(x=>ligne(x,'OK · '+(x.jours>=21?Math.floor(x.jours/7)+' semaines':x.jours+' jours'),'#0E7A5F')).join('')+R.lents.slice(0,3).map(x=>ligne(x,'vend peu · −10 % ?','#6B5B8C')).join('');
+  h+=R.urg.slice(1,6).map(x=>ligne(x,x.jours<=0?'rupture':x.jours+' jours','#8C6A2B')).join('')+R.ok.slice(0,3).map(x=>ligne(x,'OK · '+(x.jours>=21?Math.floor(x.jours/7)+' semaines':x.jours+' jours'),'#0E7A55')).join('')+R.lents.slice(0,3).map(x=>ligne(x,'vend peu · −10 % ?','#5E6B63')).join('');
   if(!R.L.some(x=>x.v>0))h+='<span class="small muted">Pas encore assez de ventes pour prévoir. Les prévisions apparaissent après vos premières commandes.</span>';
   if(ia_&&ia_.sem===semaineNo())h+='<div class="py-iaconseil"><b>🧠 '+esc(ia_.d.resume)+'</b>'+(ia_.d.rachats||[]).map(r=>'<span class="small">• '+esc(r.produit)+' : '+esc(String(r.quantite))+' — '+esc(r.raison)+'</span>').join('')+'</div>';
   const liste=R.L.filter(x=>x.rachat>0).sort((a,b)=>(a.jours||0)-(b.jours||0)).map(x=>'• '+x.p.nom+' : '+x.rachat+' pièces').join('\n');
@@ -645,7 +645,7 @@ function vendeurNouveaux(s){
   // 6. Tranches : rappels
   h+='<section class="card stack"><b style="font-size:16px">💳 Paiement en 3 fois</b>'+interr('tranches',s.tranches,'Proposer le paiement en 3 fois','Pour les paniers de '+fmt(MIN3)+' F et plus. Conseil : remettez l\'article selon la confiance (par ex. après la 2e tranche).')+
     (R.length?'<b class="small">🔔 À rappeler ('+R.length+')</b>'+R.map(x=>{const o=x.o,m='Bonjour '+(o.client_nom||'')+' 🙂 petit rappel : votre tranche de '+fmt(x.nx.m)+' F (commande n° '+String(o.id).slice(0,8).toUpperCase()+' chez '+s.nom+') est prévue le '+dCourt(x.nx.le)+'. Merci !';
-      return '<div class="row between small py-part"><span>'+esc(o.client_nom||o.client_tel||'Client')+' · '+fmt(x.nx.m)+' F · '+dCourt(x.nx.le)+'</span>'+(o.client_tel?'<a target="_blank" rel="noopener" style="font-weight:700;color:#0E7A5F" href="https://wa.me/'+g.waNum(o.client_tel)+'?text='+encodeURIComponent(m)+'">Rappeler</a>':'')+'</div>';}).join(''):'')+'</section>';
+      return '<div class="row between small py-part"><span>'+esc(o.client_nom||o.client_tel||'Client')+' · '+fmt(x.nx.m)+' F · '+dCourt(x.nx.le)+'</span>'+(o.client_tel?'<a target="_blank" rel="noopener" style="font-weight:700;color:#0E7A55" href="https://wa.me/'+g.waNum(o.client_tel)+'?text='+encodeURIComponent(m)+'">Rappeler</a>':'')+'</div>';}).join(''):'')+'</section>';
   // 8. Heure magique
   const nM=prods.filter(p=>p.prix_magique).length;
   h+='<section class="card stack py-vmagic"><b style="font-size:16px">🌙 L\'heure magique · 20 h</b><span class="small">Chaque soir de 20 h à 21 h, vos articles choisis passent à prix fou sur la page d\'accueil. Les clients reviennent tous les soirs.</span>'+
